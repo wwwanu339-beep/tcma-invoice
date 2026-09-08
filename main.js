@@ -35,9 +35,12 @@ function updateDetails(customDate = null) {
 
 // 2. UPI QR കോഡ് തയ്യാറാക്കാൻ (HTML ലെ id="upi-qr" കൃത്യമായി ബന്ധിപ്പിച്ചു)
 // 2. UPI QR കോഡും ക്ലിക്കബിൾ ലിങ്കും തയ്യാറാക്കാൻ
+// ആഗോള വേരിയബിൾ ആയി ലിങ്ക് സൂക്ഷിക്കാൻ
+let currentUpiUrl = "";
+
+// 2. UPI QR കോഡ് തയ്യാറാക്കാനും ലിങ്ക് സേവ് ചെയ്യാനും
 function generateQRCode(amount) {
   const qrImg = document.getElementById("upi-qr");
-  const qrLink = document.getElementById("upi-link"); // നമ്മൾ പുതുതായി കൊടുത്ത ലിങ്ക് ഐഡി
   const qrText = document.getElementById("qr-payable-text");
   
   const amtNum = parseFloat(amount) || 0;
@@ -45,19 +48,24 @@ function generateQRCode(amount) {
 
   const payeeName = "TCMA DESIGNS";
   
-  // മൊബൈലിൽ ടാപ്പ് ചെയ്യുമ്പോൾ നേരിട്ട് GPay/UPI തുറക്കാനുള്ള ഡീപ് ലിങ്ക്
-  const upiUrl = `upi://pay?pa=${UPI_ID}&pn=${encodeURIComponent(payeeName)}&am=${amtNum.toFixed(2)}&cu=INR&tn=Bill%20${billNo}`;
+  // UPI ലിങ്ക് കൃത്യമായി തയ്യാറാക്കുന്നു
+  currentUpiUrl = `upi://pay?pa=${UPI_ID}&pn=${encodeURIComponent(payeeName)}&am=${amtNum.toFixed(2)}&cu=INR&tn=Bill%20${billNo}`;
   
-  // ക്യുആർ കോഡ് ഇമേജ് ഉണ്ടാക്കാനുള്ള ലിങ്ക്
-  const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&margin=0&data=${encodeURIComponent(upiUrl)}`;
+  const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&margin=0&data=${encodeURIComponent(currentUpiUrl)}`;
 
-  // ഇമേജ് സെറ്റ് ചെയ്യുന്നു
-  if (qrImg) qrImg.src = qrApiUrl;
-
-  // ക്ലിക്ക് ചെയ്യുമ്പോൾ GPay തുറക്കാനായി ലിങ്ക് സെറ്റ് ചെയ്യുന്നു
-  if (qrLink) qrLink.href = upiUrl;
+  if (qrImg) {
+    qrImg.src = qrApiUrl;
+  }
 }
 
+// ക്യുആർ കോഡിൽ തൊടുമ്പോൾ നേരിട്ട് GPay / PhonePe തുറക്കാൻ
+function openUpiApp() {
+  if (currentUpiUrl) {
+    window.location.href = currentUpiUrl;
+  } else {
+    alert("ദയവായി തുക നൽകുക!");
+  }
+}
 // 3. തുക കണക്കാക്കാനും സ്ക്രീൻ അപ്ഡേറ്റ് ചെയ്യാനും
 function calculateTotals() {
   let subtotal = 0;
