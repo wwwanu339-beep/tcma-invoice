@@ -86,8 +86,9 @@
         <tr class="row-total">
           <td class="qr-cell" rowspan="3">
             <div class="qr-wrapper">
-              <a href="upi://pay?pa=wwwanu339-1@okhdfcbank&pn=TCMA%20DESIGNS&am=<%= payable %>&cu=INR&tn=Bill%20<%= billNo %>" target="_blank"></a>
-              <img id="upi-qr" src="" alt="UPI QR Code">
+              <a href="upi://pay?pa=wwwanu339-1@okhdfcbank&pn=TCMA%20DESIGNS&am=<%= payable %>&cu=INR&tn=Bill%20<%= billNo %>" target="_blank">
+  <img id="upi-qr" src="<%= qrCodeUrl %>" alt="Scan or Click to Pay" style="cursor: pointer;" />
+</a>
               <div class="qr-info">
                 <span class="qr-title">Scan & Pay (UPI)</span>
                 <span class="qr-apps">GPay / PhonePe / Paytm</span>
