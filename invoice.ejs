@@ -85,15 +85,17 @@
       <table class="totals-table">
         <tr class="row-total">
           <td class="qr-cell" rowspan="3">
-            <div class="qr-wrapper">
-             <img id="upi-qr" src="" alt="UPI QR" onclick="openUpiApp()" style="cursor: pointer; display: block; margin: 0 auto;" />
-<small style="display: block; text-align: center; color: #0284c7; font-size: 11px; margin-top: 4px; font-weight: bold;">(ടാപ്പ് ചെയ്താൽ GPay തുറക്കും)</small>
-              <div class="qr-info">
-                <span class="qr-title">Scan & Pay (UPI)</span>
-                <span class="qr-apps">GPay / PhonePe / Paytm</span>
-                <span class="qr-amt" id="qr-payable-text">₹0/-</span>
-              </div>
-            </div>
+      <div class="qr-wrapper">
+  <a id="upi-link" href="#" target="_blank">
+    <img id="upi-qr" src="" alt="UPI QR">
+  </a>
+  <small class="qr-hint">(ടാപ്പ് ചെയ്താൽ GPay തുറക്കും)</small>
+  <div class="qr-info">
+    <span class="qr-title">Scan & Pay (UPI)</span>
+    <span class="qr-apps">GPay / PhonePe / Paytm</span>
+    <span class="qr-amt" id="qr-payable-text">₹0/-</span>
+  </div>
+</div>
           </td>
           <td class="label-cell">Total Amount</td>
           <td class="amount-cell" id="out-total">0/-</td>
