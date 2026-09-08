@@ -1,0 +1,354 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+}
+
+body {
+  background: #f0f4f8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+}
+
+/* Control Panel (Screen-only) */
+.admin-panel {
+  background: #ffffff;
+  width: 148mm;
+  padding: 16px 20px;
+  border-radius: 8px;
+  margin-bottom: 25px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.admin-panel h2 {
+  font-size: 16px;
+  color: #031b33;
+  margin-bottom: 12px;
+}
+
+.admin-panel h3 {
+  font-size: 13px;
+  margin-bottom: 6px;
+  color: #334155;
+}
+
+.form-grid, 
+.item-inputs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+input {
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  font-size: 13px;
+  flex: 1;
+}
+
+input:focus {
+  outline: 2px solid #0284c7;
+  border-color: transparent;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 4px;
+  font-weight: bold;
+  padding: 8px 14px;
+  transition: opacity 0.2s;
+}
+
+button:hover {
+  opacity: 0.9;
+}
+
+.item-inputs button {
+  background: #0284c7;
+  color: #fff;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.btn-print { background: #16a34a; color: #fff; flex: 2; padding: 10px; }
+.btn-new   { background: #64748b; color: #fff; flex: 1; }
+.btn-save  { background: #eab308; color: #000; flex: 1; }
+.btn-view  { background: #0284c7; color: #fff; flex: 1.2; }
+
+/* Modal Overlay */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 9999;
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-box {
+  background: #fff;
+  width: 90%;
+  max-width: 850px;
+  max-height: 85vh;
+  border-radius: 8px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid #e2e8f0;
+  padding-bottom: 10px;
+  margin-bottom: 15px;
+}
+
+.modal-header h3 {
+  color: #031b33;
+  margin: 0;
+}
+
+.btn-close {
+  background: #ef4444;
+  color: #fff;
+  padding: 5px 12px;
+  font-size: 14px;
+}
+
+.modal-body {
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+/* A5 Paper Dimensions */
+.invoice-page {
+  width: 148mm;
+  min-height: 210mm;
+  background: #ffffff;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.15);
+}
+
+/* Header */
+.header {
+  background-color: #bbf0fd;
+  padding: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 4px solid #8be4f8;
+}
+
+.header img {
+  max-height: 170px;
+  width: auto;
+  display: block;
+}
+
+/* Meta info */
+.meta-section {
+  display: flex;
+  justify-content: space-between;
+  padding: 6mm 12mm 4mm 12mm;
+  font-size: 9.5pt;
+  font-weight: 800;
+  color: #051622;
+  line-height: 1.6;
+}
+
+/* Table */
+.items-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: auto;
+}
+
+.items-table th {
+  background-color: #bbf0fd;
+  padding: 3mm 2mm;
+  font-size: 10pt;
+  font-weight: 800;
+  color: #051622;
+  border-right: 1.5px solid #d4f2fb;
+  border-bottom: 2px solid #99e6f8;
+}
+
+.items-table th:last-child {
+  border-right: none;
+}
+
+.items-table td {
+  padding: 3mm 3mm;
+  font-size: 10.5pt;
+  font-weight: 600;
+  color: #0b1320;
+  border-right: 1.5px solid #c8d3db;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.items-table td:last-child {
+  border-right: none;
+}
+
+.items-table tr {
+  break-inside: avoid;
+}
+
+/* Inline Editable Styling */
+.items-table td[contenteditable="true"] {
+  transition: background-color 0.2s;
+}
+
+.items-table td[contenteditable="true"]:hover {
+  background-color: #f0f9ff;
+}
+
+.items-table td[contenteditable="true"]:focus {
+  outline: 1.5px dashed #0284c7;
+  background-color: #e0f2fe;
+}
+
+.col-item  { width: 44%; text-align: left; padding-left: 12mm !important; }
+.col-qty   { width: 12%; text-align: center; }
+.col-rate  { width: 22%; text-align: center; }
+.col-total { width: 22%; text-align: center; font-weight: 800; }
+
+/* Totals & Bottom Area */
+.totals-block {
+  width: 100%;
+  margin-top: 15mm;
+  break-inside: avoid;
+}
+
+.totals-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.qr-cell {
+  width: 40%;
+  padding-left: 12mm !important;
+  background: #cbcaca;
+  vertical-align: middle;
+  border-right: 1.5px solid #e2e8f0;
+}
+
+.qr-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.qr-wrapper img {
+  width: 30mm;
+  height: 30mm;
+  border: 4px solid #99e6f8;
+  border-radius: 4px;
+  background: #ffffff;
+  display: block;
+}
+
+.qr-info {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.qr-title { font-size: 8pt; font-weight: 800; color: #031b33; }
+.qr-apps  { font-size: 6.5pt; color: #64748b; font-weight: 600; }
+.qr-amt   { font-size: 9pt; font-weight: 900; color: #16a34a; margin-top: 2px; }
+
+.label-cell {
+  text-align: right;
+  width: 29%;
+  font-weight: 800;
+  font-size: 11pt;
+  color: #051622;
+  padding-right: 8mm !important;
+}
+
+.amount-cell {
+  text-align: center;
+  width: 25%;
+  font-weight: 800;
+  font-size: 11pt;
+  color: #051622;
+}
+
+.row-total    { background-color: #bbf0fd; }
+.row-total td { padding: 3.5mm 0; }
+
+.row-discount    { background-color: #ffffff; }
+.row-discount td { padding: 3.5mm 0; }
+
+.row-payable    { background-color: #a7f3a0; }
+.row-payable td { padding: 4.2mm 0; font-size: 12pt; }
+
+.row-bottom-blank {
+  background-color: #ffffff;
+  height: 18mm;
+}
+
+.blank-left  { width: 75%; }
+.blank-right { width: 25%; border-left: 1.5px solid #c8d3db; }
+
+/* Print Settings */
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  
+  @page {
+    size: 148mm 210mm;
+    margin: 0;
+  }
+
+  html, body {
+    background: #ffffff;
+    padding: 0;
+    margin: 0;
+    width: 148mm;
+    height: 210mm;
+  }
+
+  .admin-panel,
+  .modal-overlay,
+  .no-print {
+    display: none !important;
+  }
+
+  .invoice-page {
+    width: 148mm;
+    height: 210mm;
+    min-height: 210mm;
+    box-shadow: none;
+    display: flex !important;
+    flex-direction: column;
+    justify-content: space-between;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+}
