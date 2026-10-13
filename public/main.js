@@ -195,6 +195,7 @@ function nextInvoice() {
 }
 
 // 5. ബിൽ Google Sheet-ലേക്ക് സേവ് ചെയ്യാൻ
+// 5. ബിൽ Google Sheet-ലേക്ക് സേവ് ചെയ്യാനും അടുത്ത ബിൽ നമ്പർ ഓട്ടോമാറ്റിക് ആയി വരാനും
 async function saveCurrentInvoice() {
   const custName = document.getElementById("in-cust-name").value.trim() || "Customer Name";
   const discount = parseFloat(document.getElementById("in-discount").value) || 0;
@@ -229,7 +230,32 @@ async function saveCurrentInvoice() {
     const result = await res.json();
     if (res.ok) {
       alert(`Bill #${billNo} സേവ് ചെയ്തു!`);
+
+      // --- ഓട്ടോമാറ്റിക് ആയി അടുത്ത ബില്ലിലേക്ക് മാറുന്ന ഭാഗം ---
+      // 1. സെർവറിൽ നിന്ന് അടുത്ത നമ്പർ കിട്ടിയിട്ടുണ്ടെങ്കിൽ അത് എടുക്കുക, ഇല്ലെങ്കിൽ 1 കൂട്ടുക
+      if (result.nextBillNo) {
+        billNo = parseInt(result.nextBillNo);
+      } else {
+        billNo = parseInt(billNo) + 1;
+      }
+      
+      // 2. പുതിയ ബിൽ നമ്പർ LocalStorage-ൽ അപ്‌ഡേറ്റ് ചെയ്യുക
       localStorage.setItem("tcma_bill_no", billNo);
+
+      // 3. ഫോമും ഐറ്റങ്ങളും ക്ലിയർ ചെയ്യുക
+      items = [];
+      const custInput = document.getElementById("in-cust-name");
+      const discInput = document.getElementById("in-discount");
+      const outCust = document.getElementById("out-cust-name");
+      
+      if (custInput) custInput.value = "";
+      if (discInput) discInput.value = 0;
+      if (outCust) outCust.innerText = "Customer Name";
+
+      // 4. സ്ക്രീനിലെ ഇൻവോയ്സ് നമ്പറും തീയതിയും ടേബിളും പുതുക്കുക
+      updateDetails();
+      renderTable();
+
     } else {
       alert("സേവ് ചെയ്യാൻ കഴിഞ്ഞില്ല: " + (result.error || "Server Error"));
     }
