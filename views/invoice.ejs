@@ -26,9 +26,9 @@
 
     <div class="action-buttons">
       <button type="button" class="btn-print" onclick="saveCurrentInvoice(); window.print();">Print / Save as PDF</button>
-      <button type="button" class="btn-new" onclick="nextInvoice()">Next Invoice (+1)</button>
-      <button type="button" class="btn-save" onclick="saveCurrentInvoice()">💾 Save Bill</button>
-      <button type="button" class="btn-view" onclick="openBillsModal()">📋 View All Bills</button>
+      <button type="button" class="btn-new" onclick="nextInvoice()">Next Invoice </button>
+      <button type="button" class="btn-save" onclick="saveCurrentInvoice()"> Save Bill</button>
+      <button type="button" class="btn-view" onclick="openBillsModal()"> View All Bills</button>
     </div>
   </div>
 
@@ -85,14 +85,16 @@
       <table class="totals-table">
         <tr class="row-total">
           <td class="qr-cell" rowspan="3">
-            <div class="qr-wrapper">
-              <img id="upi-qr" src="" alt="UPI QR Code">
-              <div class="qr-info">
-                <span class="qr-title">Scan & Pay (UPI)</span>
-                <span class="qr-apps">GPay / PhonePe / Paytm</span>
-                <span class="qr-amt" id="qr-payable-text">₹0/-</span>
-              </div>
-            </div>
+      <div class="qr-wrapper">
+  <a id="upi-link" href="#" target="_blank">
+    <img id="upi-qr" src="" alt="UPI QR">
+  </a>
+  <small class="qr-hint">TOUCH OPEN UPI APPS</small>
+  <div class="qr-info">
+    <span class="qr-title">Scan & Pay (UPI)</span>
+    <span class="qr-amt" id="qr-payable-text">₹0/-</span>
+  </div>
+</div>
           </td>
           <td class="label-cell">Total Amount</td>
           <td class="amount-cell" id="out-total">0/-</td>
