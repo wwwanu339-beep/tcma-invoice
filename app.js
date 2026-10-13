@@ -23,12 +23,13 @@ app.get('/', (req, res) => {
   res.render('invoice');
 });
 
-// 0. NEXT BILL NUMBER API (ബിൽ നമ്പർ മിസ്സാവാതിരിക്കാൻ)
+// 0. NEXT BILL NUMBER API (പേജ് ഓപ്പൺ ചെയ്യുമ്പോൾ ഗൂഗിൾ ഷീറ്റിലെ അടുത്ത ബിൽ നമ്പർ കിട്ടാൻ)
 app.get('/api/next-bill-no', async (req, res) => {
   try {
     const nextNo = await getNextBillNoFromSheet();
     res.json({ nextBillNo: nextNo });
   } catch (err) {
+    console.error("Next Bill No Error:", err);
     res.json({ nextBillNo: 1001 });
   }
 });
@@ -53,7 +54,20 @@ app.post('/api/invoices', async (req, res) => {
     });
 
     console.log("✅ Google Sheet-ലേക്ക് വിജയകരമായി സേവ് ആയി!");
-    res.json({ success: true });
+
+    // ഷീറ്റിൽ നിന്ന് ഏറ്റവും പുതിയ അടുത്ത നമ്പർ എടുക്കുന്നു (അല്ലെങ്കിൽ നിലവിലെ നമ്പർ + 1)
+    let nextBill = Number(billNo) + 1;
+    try {
+      nextBill = await getNextBillNoFromSheet();
+    } catch (e) {}
+
+    // റെസ്‌പോൺസിൽ അടുത്ത ബിൽ നമ്പർ കൂടി നൽകുന്നു
+    res.json({ 
+      success: true, 
+      message: "Saved successfully", 
+      nextBillNo: nextBill 
+    });
+
   } catch (sheetErr) {
     console.error("❌ Google Sheet Save Error:", sheetErr);
     res.status(500).json({ error: "ഷീറ്റിലേക്ക് സേവ് ചെയ്യാൻ കഴിഞ്ഞില്ല" });
