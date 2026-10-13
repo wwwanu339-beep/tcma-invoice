@@ -248,45 +248,52 @@ button:hover {
 }
 
 .qr-cell {
-  width: 40%;
-  padding-left: 12mm !important;
+  width: 45%;
+  padding-left: 6mm !important;
   background: #cbcaca;
   vertical-align: middle;
   border-right: 1.5px solid #e2e8f0;
 }
-
 .qr-wrapper {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
-
 .qr-wrapper img {
-  width: 30mm;
-  height: 30mm;
-  border: 4px solid #e8eced;
+  width: 25mm;   /* 30mm മാറ്റി 22mm ആക്കി */
+  height: 25mm;  /* 30mm മാറ്റി 22mm ആക്കി */
+  border: 3px solid #e8eced;
   border-radius: 4px;
   background: #ffffff;
   display: block;
 }
-
 .qr-info {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.25;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start;
+  gap: 2px;
 }
 
-.qr-title { font-size: pt; font-weight: 800; color: #031b33; }
-.qr-apps  { font-size: 6.5pt; color: #64748b; font-weight: 600; }
-.qr-amt   { font-size: 9pt; font-weight: 900; color: #16a34a; margin-top: 2px; }
-
-.label-cell {
-  text-align: right;
-  width: 29%;
+.qr-title {
+  font-size: 8pt;
   font-weight: 800;
-  font-size: 11pt;
-  color: #051622;
-  padding-right: 8mm !important;
+  color: #031b33;
+  white-space: nowrap;
+}
+
+.qr-apps {
+  font-size: 6.5pt;
+  color: #64748b;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.qr-amt {
+  font-size: 15pt;
+  font-weight: 900;
+  color: #16a34a;
+  white-space: nowrap;
+  margin-top: 2px;
 }
 
 .amount-cell {
@@ -298,13 +305,13 @@ button:hover {
 }
 
 .row-total    { background-color: #eef0f0; }
-.row-total td { padding: 3.5mm 0; }
+.row-total td { padding: 2mm 3mm ; }
 
 .row-discount    { background-color: #ffffff; }
-.row-discount td { padding: 3.5mm 0; }
+.row-discount td { padding: 3.5mm 3mm; }
 
 .row-payable    { background-color: #a7f3a0; }
-.row-payable td { padding: 4.2mm 0; font-size: 12pt; }
+.row-payable td { padding: 4.2mm 3mm ; font-size:10pt; }
 
 .row-bottom-blank {
   background-color: #ffffff;
