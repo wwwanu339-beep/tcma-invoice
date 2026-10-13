@@ -359,3 +359,13 @@ button:hover {
     break-after: avoid;
   }
 }
+/* Render-ന്റെ പരസ്യ ബാഡ്ജുകളും ലിങ്കുകളും ഹൈഡ് ചെയ്യാൻ */
+[id*="render-badge"],
+[class*="render-badge"],
+iframe[src*="render.com"],
+a[href*="render.com"] {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
