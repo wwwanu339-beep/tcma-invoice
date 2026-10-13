@@ -1,22 +1,14 @@
 const express = require('express');
-const mysql = require('mysql2');
 const path = require('path');
+const { 
+  addInvoiceToSheet, 
+  getAllInvoicesFromSheet, 
+  deleteInvoiceFromSheet,
+  getNextBillNoFromSheet 
+} = require('./sheets');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-
-// MySQL Connection
-const db = mysql.createPool({
-  host: process.env.DB_HOST,
-  port: Number(process.env.DB_PORT) || 12553,
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
-  ssl: { rejectUnauthorized: false }, // Aiven കണക്ഷന് ഇത് നിർബന്ധമാണ്
-  waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0
-});
 
 // Middleware
 app.set('view engine', 'ejs');
@@ -31,104 +23,70 @@ app.get('/', (req, res) => {
   res.render('invoice');
 });
 
-// 1. SAVE / UPDATE INVOICE
-app.post('/api/invoices', (req, res) => {
+// 0. NEXT BILL NUMBER API (ബിൽ നമ്പർ മിസ്സാവാതിരിക്കാൻ)
+app.get('/api/next-bill-no', async (req, res) => {
+  try {
+    const nextNo = await getNextBillNoFromSheet();
+    res.json({ nextBillNo: nextNo });
+  } catch (err) {
+    res.json({ nextBillNo: 1001 });
+  }
+});
+
+// 1. SAVE / UPDATE INVOICE TO GOOGLE SHEET
+app.post('/api/invoices', async (req, res) => {
   console.log("ഡാറ്റ സെർവറിൽ എത്തി:", req.body);
   const { billNo, customerName, date, subtotal, discount, payable, items } = req.body;
 
-  const invSql = `
-    INSERT INTO invoices (bill_no, customer_name, bill_date, subtotal, discount, payable)
-    VALUES (?, ?, ?, ?, ?, ?)
-    ON DUPLICATE KEY UPDATE
-    customer_name = VALUES(customer_name),
-    bill_date = VALUES(bill_date),
-    subtotal = VALUES(subtotal),
-    discount = VALUES(discount),
-    payable = VALUES(payable)
-  `;
+  try {
+    const itemsSummary = (items || []).map(it => `${it.name} (${it.qty}x${it.rate})`).join(', ');
 
-  db.query(invSql, [billNo, customerName, date, subtotal, discount, payable], (err) => {
-    if (err) {
-      console.error("Invoices Table Error:", err);
-      return res.status(500).json({ error: err.message });
-    }
-
-    db.query('DELETE FROM invoice_items WHERE bill_no = ?', [billNo], (err) => {
-      if (err) {
-        console.error("Items Delete Error:", err);
-        return res.status(500).json({ error: err.message });
-      }
-
-      if (!items || items.length === 0) return res.json({ success: true });
-
-      const itemRows = items.map(it => [
-        billNo,
-        it.name,
-        it.qty,
-        it.rate,
-        Number(it.qty) * Number(it.rate)
-      ]);
-
-      const itemsSql = 'INSERT INTO invoice_items (bill_no, item_name, qty, rate, total) VALUES ?';
-      db.query(itemsSql, [itemRows], (err) => {
-        if (err) {
-          console.error("Items Insert Error:", err);
-          return res.status(500).json({ error: err.message });
-        }
-        res.json({ success: true });
-      });
+    await addInvoiceToSheet({
+      'Invoice No': String(billNo),
+      'Customer Name': customerName,
+      'Date': date,
+      'Items Summary': itemsSummary,
+      'Subtotal': subtotal || 0,
+      'Discount': discount || 0,
+      'Total Amount': payable || 0,
+      'Status': 'Saved'
     });
-  });
-});
 
-// 2. FETCH ALL INVOICES
-// 2. FETCH ALL INVOICES
-app.get('/api/invoices', (req, res) => {
-  const invSql = 'SELECT * FROM invoices ORDER BY bill_no DESC';
-
-  db.query(invSql, (err, invoices) => {
-    if (err) {
-      console.error("❌ Invoices Table Error:", err.message);
-      return res.status(500).json({ error: err.message });
-    }
-
-    if (!invoices || invoices.length === 0) {
-      return res.json([]);
-    }
-
-    const itemsSql = 'SELECT * FROM invoice_items';
-    db.query(itemsSql, (err, items) => {
-      if (err) {
-        console.error("❌ Invoice Items Table Error:", err.message);
-        return res.status(500).json({ error: err.message });
-      }
-
-      const combined = invoices.map(inv => {
-        const billItems = items
-          .filter(it => it.bill_no === inv.bill_no)
-          .map(it => ({
-            name: it.item_name,
-            qty: it.qty,
-            rate: it.rate,
-            total: it.total
-          }));
-        return { ...inv, items: billItems };
-      });
-
-      res.json(combined);
-    });
-  });
-});
-
-// 3. DELETE INVOICE
-app.delete('/api/invoices/:billNo', (req, res) => {
-  db.query('DELETE FROM invoices WHERE bill_no = ?', [req.params.billNo], (err) => {
-    if (err) return res.status(500).json({ error: err.message });
+    console.log("✅ Google Sheet-ലേക്ക് വിജയകരമായി സേവ് ആയി!");
     res.json({ success: true });
-  });
+  } catch (sheetErr) {
+    console.error("❌ Google Sheet Save Error:", sheetErr);
+    res.status(500).json({ error: "ഷീറ്റിലേക്ക് സേവ് ചെയ്യാൻ കഴിഞ്ഞില്ല" });
+  }
 });
 
-// Listen Port (എല്ലാ റൂട്ടുകൾക്കും ശേഷമേ ഇത് വരാവൂ)
+// 2. FETCH ALL INVOICES FROM GOOGLE SHEET
+app.get('/api/invoices', async (req, res) => {
+  try {
+    const invoices = await getAllInvoicesFromSheet();
+    res.json(invoices);
+  } catch (err) {
+    console.error("❌ Fetch Invoices Error:", err);
+    res.status(500).json({ error: "ഇൻവോയ്സ് വിവരങ്ങൾ ലഭ്യമാക്കാൻ കഴിഞ്ഞില്ല" });
+  }
+});
+
+// 3. DELETE INVOICE FROM GOOGLE SHEET
+app.delete('/api/invoices/:billNo', async (req, res) => {
+  try {
+    const success = await deleteInvoiceFromSheet(req.params.billNo);
+    if (success) {
+      res.json({ success: true });
+    } else {
+      res.status(404).json({ error: "ബിൽ നമ്പർ കണ്ടെത്താനായില്ല" });
+    }
+  } catch (err) {
+    console.error("❌ Delete Invoice Error:", err);
+    res.status(500).json({ error: "ഡിലീറ്റ് ചെയ്യാൻ കഴിഞ്ഞില്ല" });
+  }
+});
+
+// Listen Port
 app.listen(PORT, () => {
   console.log(`Server running at http://localhost:${PORT}`);
 });
