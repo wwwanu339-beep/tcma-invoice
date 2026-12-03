@@ -1,0 +1,63 @@
+/* =========================================================
+   TCMA DESIGNS — ADMIN DASHBOARD STYLES (DARK & LIGHT THEME)
+   ========================================================= */
+:root {
+  --bg-obsidian: #09090b;
+  --bg-surface: #121215;
+  --bg-card: #18181b;
+  --border-color: #27272a;
+  --text-main: #f4f4f5;
+  --text-muted: #a1a1aa;
+  --gold: #f59e0b;
+  --gold-hover: #fbbf24;
+  --gold-text: #09090b;
+}
+
+html:not(.dark) {
+  --bg-obsidian: #f4f4f5;
+  --bg-surface: #ffffff;
+  --bg-card: #f8fafc;
+  --border-color: #e4e4e7;
+  --text-main: #09090b;
+  --text-muted: #52525b;
+  --gold: #d97706;
+  --gold-hover: #f59e0b;
+  --gold-text: #ffffff;
+}
+
+body {
+  background-color: var(--bg-obsidian);
+  color: var(--text-main);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* Light Mode Overrides for Tailwind Dark Classes */
+html:not(.dark) .bg-obsidian { background-color: var(--bg-obsidian) !important; }
+html:not(.dark) .bg-surface { background-color: var(--bg-surface) !important; }
+html:not(.dark) .bg-zinc-900 { background-color: #f1f5f9 !important; }
+html:not(.dark) .border-zinc-800,
+html:not(.dark) .border-zinc-700 { border-color: var(--border-color) !important; }
+html:not(.dark) .text-white { color: #09090b !important; }
+html:not(.dark) .text-zinc-100,
+html:not(.dark) .text-zinc-200,
+html:not(.dark) .text-zinc-300 { color: #18181b !important; }
+html:not(.dark) .text-zinc-400,
+html:not(.dark) .text-zinc-500 { color: #52525b !important; }
+html:not(.dark) .text-amber-400,
+html:not(.dark) .text-amber-300 { color: #b45309 !important; }
+html:not(.dark) input,
+html:not(.dark) select,
+html:not(.dark) textarea {
+  background-color: #f8fafc !important;
+  color: #09090b !important;
+  border-color: #cbd5e1 !important;
+}
+html:not(.dark) .hover\:bg-zinc-900:hover { background-color: #e2e8f0 !important; }
+html:not(.dark) .bg-emerald-500\/15 { background-color: rgba(16, 185, 129, 0.12) !important; }
+html:not(.dark) .text-emerald-300 { color: #047857 !important; }
+
+/* Custom Scrollbar */
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: var(--bg-obsidian); }
+::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--gold); }

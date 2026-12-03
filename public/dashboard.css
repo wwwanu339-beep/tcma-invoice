@@ -1,0 +1,96 @@
+/* =========================================================
+   TCMA DESIGNS — PUBLIC PORTFOLIO STYLES (DARK & LIGHT THEME)
+   ========================================================= */
+:root {
+  --bg-obsidian: #09090b;
+  --bg-surface: #121215;
+  --bg-nav: rgba(9, 9, 11, 0.85);
+  --border-color: #27272a;
+  --text-main: #f4f4f5;
+  --text-muted: #a1a1aa;
+}
+
+html:not(.dark) {
+  --bg-obsidian: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-nav: rgba(255, 255, 255, 0.88);
+  --border-color: #e2e8f0;
+  --text-main: #0f172a;
+  --text-muted: #475569;
+}
+
+body {
+  background-color: var(--bg-obsidian);
+  color: var(--text-main);
+  overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.glass-nav {
+  background: var(--bg-nav);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.gold-glow {
+  box-shadow: 0 0 35px -10px rgba(245, 158, 11, 0.25);
+}
+
+.modal-backdrop {
+  background: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.animate-modal {
+  animation: fadeSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Light Mode Overrides */
+html:not(.dark) .bg-obsidian,
+html:not(.dark) .bg-\[\#09090b\],
+html:not(.dark) .bg-obsidian\/90,
+html:not(.dark) .bg-obsidian\/85 { background-color: #f1f5f9 !important; }
+
+html:not(.dark) .bg-surface,
+html:not(.dark) .bg-\[\#121215\],
+html:not(.dark) .from-surface { background-color: #ffffff !important; --tw-gradient-from: #ffffff !important; }
+
+html:not(.dark) .via-surface { --tw-gradient-via: #ffffff !important; }
+html:not(.dark) .to-zinc-900\/90,
+html:not(.dark) .to-zinc-900 { --tw-gradient-to: #f1f5f9 !important; background-color: #f1f5f9 !important; }
+
+html:not(.dark) .bg-zinc-950\/40 { background-color: #f1f5f9 !important; }
+html:not(.dark) .bg-zinc-900,
+html:not(.dark) .bg-zinc-900\/90 { background-color: #e2e8f0 !important; }
+
+html:not(.dark) .border-zinc-900,
+html:not(.dark) .border-zinc-800,
+html:not(.dark) .border-zinc-800\/90,
+html:not(.dark) .border-zinc-800\/80,
+html:not(.dark) .border-zinc-700\/80 { border-color: #e2e8f0 !important; }
+
+html:not(.dark) .text-white { color: #0f172a !important; }
+html:not(.dark) .text-zinc-100,
+html:not(.dark) .text-zinc-200,
+html:not(.dark) .text-zinc-300 { color: #1e293b !important; }
+html:not(.dark) .text-zinc-400,
+html:not(.dark) .text-zinc-500 { color: #475569 !important; }
+html:not(.dark) .text-amber-400,
+html:not(.dark) .text-amber-300 { color: #b45309 !important; }
+
+html:not(.dark) .bg-white.text-zinc-950 {
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-obsidian); }
+::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #f59e0b; }

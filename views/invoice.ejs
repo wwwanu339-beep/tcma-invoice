@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= settings.brand %> - Billing Studio</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="/main.css">
+</head>
+<body>
+
+  <!-- Input Controls (Matches Admin Dashboard Dark/Light Theme) -->
+  <div class="no-print admin-panel">
+    <div class="panel-topbar">
+      <h2><span><%= settings.brand %></span> Billing</h2>
+      <div class="top-actions">
+        <button type="button" id="themeToggleBtn" class="btn-theme" onclick="toggleTheme()">
+          <i class="fa-solid fa-sun"></i> <span>Light</span>
+        </button>
+        <a href="/admin" class="btn-back">
+          <i class="fa-solid fa-arrow-left"></i> Admin
+        </a>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <input type="text" id="in-cust-name" placeholder="Customer Name" oninput="updateLiveMeta()">
+      <input type="number" id="in-discount" placeholder="Discount (₹)" value="0" oninput="recalculate()">
+    </div>
+
+    <!-- Multiple Client Posters / Artworks Upload -->
+    <h3>Attach Client Posters (<span id="posterCountBadge">0</span> attached • Auto HD + Protected Preview)</h3>
+    <div class="form-grid" style="align-items:center;">
+      <input type="file" id="in-poster-file" accept="image/*" multiple style="font-size:11px; padding:7px;">
+      <div style="display:flex; gap:6px; flex:1;">
+        <input type="url" id="in-poster-url" placeholder="Or paste Poster / Drive URL">
+        <button type="button" onclick="addPosterUrl()" style="background:#3b82f6; color:#fff; padding:8px 12px; white-space:nowrap;">+ URL</button>
+      </div>
+    </div>
+    <div id="attachedPostersList" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;"></div>
+
+    <h3>Add / Manage Items</h3>
+    <div class="item-inputs">
+      <input type="text" id="in-item-name" placeholder="Item Name (e.g. Poster Design)">
+      <input type="number" id="in-item-qty" placeholder="Qty" value="1" style="max-width:75px;">
+      <input type="number" id="in-item-rate" placeholder="Rate (₹)" value="100" style="max-width:105px;">
+      <button type="button" onclick="addItem()"><i class="fa-solid fa-plus"></i> Add</button>
+    </div>
+
+    <div class="action-buttons">
+      <button type="button" class="btn-print" onclick="saveAndPrint()"><i class="fa-solid fa-print"></i> Print / PDF</button>
+      <button type="button" id="saveBillBtn" class="btn-save" onclick="saveCurrentInvoice()"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+      <button type="button" class="btn-new" onclick="nextInvoice()"><i class="fa-solid fa-file-circle-plus"></i> New</button>
+      <button type="button" class="btn-view" onclick="openBillsModal()"><i class="fa-solid fa-clock-rotate-left"></i> History</button>
+    </div>
+  </div>
+
+  <!-- Saved Bills Modal -->
+  <div id="bills-modal" class="no-print modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Saved Bills History (TiDB Cloud)</h3>
+        <button type="button" class="btn-close" onclick="closeBillsModal()">✕ Close</button>
+      </div>
+      <div id="full-bills-container" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- A5 Printable Invoice Container -->
+  <div class="invoice-page">
+    <header class="header">
+      <div><img src="/tcma lab.png" alt="TCMA Logo"></div>
+    </header>
+
+    <section class="meta-section">
+      <div class="meta-col-left">
+        <p><strong>CUSTOMER NAME :</strong> <span id="out-cust-name">Customer Name</span></p>
+        <p><strong>CUSTOMER ID       :</strong> <span id="out-cust-id">CID-2609-1001</span></p>
+      </div>
+      <div class="meta-col-right">
+        <p><strong>DATE:</strong> <span id="out-date">--/--/----</span></p>
+        <p><strong>BILL NO:</strong> <span id="out-bill-no">1001</span></p>
+      </div>
+    </section>
+
+    <table class="items-table">
+      <thead>
+        <tr>
+          <th class="col-item">ITEMS</th>
+          <th class="col-qty">QTY</th>
+          <th class="col-rate">RATE</th>
+          <th class="col-total">TOTAL</th>
+        </tr>
+      </thead>
+      <tbody id="items-body"></tbody>
+    </table>
+
+    <div class="totals-block">
+      <table class="totals-table">
+        <tr class="row-total">
+          <td class="qr-cell" rowspan="3">
+            <div class="qr-wrapper">
+              <a id="upi-link" href="#" target="_blank">
+                <img id="upi-qr" src="" alt="UPI QR">
+              </a>
+              <div class="qr-info">
+                <span class="qr-title">Tap / Scan Pay UPI</span>
+                <span class="qr-apps">GPay / PhonePe / Paytm</span>
+                <span class="qr-amt" id="qr-payable-text">₹0/-</span>
+              </div>
+            </div>
+          </td>
+          <td class="label-cell">Total Amount</td>
+          <td class="amount-cell" id="out-total">0/-</td>
+        </tr>
+        <tr class="row-discount">
+          <td class="label-cell">Discount Amount</td>
+          <td class="amount-cell" id="out-discount">0/-</td>
+        </tr>
+        <tr class="row-payable">
+          <td class="label-cell">Payable Amount</td>
+          <td class="amount-cell" id="out-payable">0/-</td>
+        </tr>
+        <tr class="row-bottom-blank">
+          <td colspan="2" class="blank-left"></td>
+          <td class="blank-right"></td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const STUDIO_UPI = "<%= settings.acc_upi %>";
+    const STUDIO_NAME = "<%= settings.brand %>";
+    let items = [];
+    let currentBillNo = 1001;
+    let currentToken = '';
+    let hdPosters = [];
+    let previewPosters = [];
+
+    // Theme Switcher (Dark & Light)
+    function applySavedTheme() {
+      const saved = localStorage.getItem('tcma_billing_theme');
+      const btn = document.getElementById('themeToggleBtn');
+      if (saved === 'light') {
+        document.body.classList.add('light-theme');
+        btn.innerHTML = '<i class="fa-solid fa-moon"></i> <span>Dark</span>';
+      } else {
+        document.body.classList.remove('light-theme');
+        btn.innerHTML = '<i class="fa-solid fa-sun"></i> <span>Light</span>';
+      }
+    }
+
+    function toggleTheme() {
+      const isLight = document.body.classList.toggle('light-theme');
+      localStorage.setItem('tcma_billing_theme', isLight ? 'light' : 'dark');
+      localStorage.setItem('tcma_theme', isLight ? 'light' : 'dark');
+      applySavedTheme();
+    }
+
+    // Create Watermarked Low-Resolution Preview (Unusable if stolen)
+    function createWatermarkedLowRes(img) {
+      const canvas = document.createElement('canvas');
+      const maxW = 280;
+      let w = img.width, h = img.height;
+      if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.font = 'bold 15px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.translate(w / 2, h / 2);
+      ctx.rotate(-0.4);
+      ctx.fillText('TCMA DESIGNS PREVIEW', 0, 0);
+      ctx.restore();
+
+      return canvas.toDataURL('image/jpeg', 0.30);
+    }
+
+    // Create Original HD Version (For Admin Download & Portfolio)
+    function createHighRes(img) {
+      const canvas = document.createElement('canvas');
+      const maxW = 1600;
+      let w = img.width, h = img.height;
+      if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+      canvas.width = w;
+      canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      return canvas.toDataURL('image/jpeg', 0.90);
+    }
+
+    function renderAttachedPosters() {
+      document.getElementById('posterCountBadge').innerText = hdPosters.length;
+      const container = document.getElementById('attachedPostersList');
+      container.innerHTML = hdPosters.map((src, idx) => `
+        <div style="position:relative; width:56px; height:56px; border-radius:8px; overflow:hidden; border:1px solid var(--border-color);">
+          <img src="${src}" style="width:100%; height:100%; object-fit:cover;">
+          <button type="button" onclick="removeAttachedPoster(${idx})" style="position:absolute; top:2px; right:2px; background:#ef4444; color:#fff; width:18px; height:18px; padding:0; border-radius:50%; font-size:10px; line-height:1;">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function removeAttachedPoster(idx) {
+      hdPosters.splice(idx, 1);
+      previewPosters.splice(idx, 1);
+      renderAttachedPosters();
+    }
+
+    function addPosterUrl() {
+      const urlInput = document.getElementById('in-poster-url');
+      const url = urlInput.value.trim();
+      if (!url) return;
+      hdPosters.push(url);
+      previewPosters.push(url);
+      urlInput.value = '';
+      renderAttachedPosters();
+    }
+
+    document.getElementById('in-poster-file')?.addEventListener('change', async function(e) {
+      const files = Array.from(e.target.files);
+      if (!files.length) return;
+
+      const saveBtn = document.getElementById('saveBillBtn');
+      saveBtn.disabled = true;
+      saveBtn.innerText = `Processing (${files.length})...`;
+
+      for (const file of files) {
+        await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = function(evt) {
+            const img = new Image();
+            img.onload = function() {
+              hdPosters.push(createHighRes(img));
+              previewPosters.push(createWatermarkedLowRes(img));
+              resolve();
+            };
+            img.src = evt.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      e.target.value = '';
+      renderAttachedPosters();
+      saveBtn.disabled = false;
+      saveBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save';
+    });
+
+    window.onload = async () => {
+      applySavedTheme();
+      const today = new Date().toLocaleDateString('en-GB');
+      document.getElementById('out-date').innerText = today;
+      await fetchNextBillNo();
+      recalculate();
+    };
+
+    async function fetchNextBillNo() {
+      const res = await fetch('/api/next-bill-no');
+      const data = await res.json();
+      currentBillNo = data.nextBillNo || 1001;
+      currentToken = data.token || '';
+      document.getElementById('out-bill-no').innerText = currentBillNo;
+      document.getElementById('out-cust-id').innerText = currentToken
+        ? `CID-2609-${currentBillNo}-${currentToken}`
+        : `CID-2609-${currentBillNo}`;
+    }
+
+    function updateLiveMeta() {
+      const name = document.getElementById('in-cust-name').value.trim();
+      document.getElementById('out-cust-name').innerText = name || 'Customer Name';
+    }
+
+    function addItem() {
+      const name = document.getElementById('in-item-name').value.trim();
+      const qty = parseFloat(document.getElementById('in-item-qty').value) || 1;
+      const rate = parseFloat(document.getElementById('in-item-rate').value) || 0;
+      if (!name) return alert('Enter Item Name');
+
+      items.push({ name, qty, rate, total: qty * rate });
+      document.getElementById('in-item-name').value = '';
+      renderItems();
+      recalculate();
+    }
+
+    function removeItem(idx) {
+      items.splice(idx, 1);
+      renderItems();
+      recalculate();
+    }
+
+    function renderItems() {
+      const tbody = document.getElementById('items-body');
+      tbody.innerHTML = items.map((it, idx) => `
+        <tr>
+          <td class="col-item" contenteditable="true" onblur="editCell(${idx}, 'name', this.innerText)">${it.name}</td>
+          <td class="col-qty" contenteditable="true" onblur="editCell(${idx}, 'qty', this.innerText)">${it.qty}</td>
+          <td class="col-rate" contenteditable="true" onblur="editCell(${idx}, 'rate', this.innerText)">${it.rate}</td>
+          <td class="col-total">
+            ${it.total}/-
+            <span class="no-print" onclick="removeItem(${idx})" style="color:#ef4444; cursor:pointer; margin-left:6px; font-size:11px;">✕</span>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function editCell(idx, field, val) {
+      if (field === 'name') items[idx].name = val.trim();
+      if (field === 'qty') items[idx].qty = parseFloat(val) || 1;
+      if (field === 'rate') items[idx].rate = parseFloat(val) || 0;
+      items[idx].total = items[idx].qty * items[idx].rate;
+      renderItems();
+      recalculate();
+    }
+
+    function recalculate() {
+      const subtotal = items.reduce((sum, it) => sum + it.total, 0);
+      const discount = parseFloat(document.getElementById('in-discount').value) || 0;
+      const payable = Math.max(0, subtotal - discount);
+
+      document.getElementById('out-total').innerText = `${subtotal}/-`;
+      document.getElementById('out-discount').innerText = `${discount}/-`;
+      document.getElementById('out-payable').innerText = `${payable}/-`;
+      document.getElementById('qr-payable-text').innerText = `₹${payable}/-`;
+
+      const upiUrl = `upi://pay?pa=${encodeURIComponent(STUDIO_UPI)}&pn=${encodeURIComponent(STUDIO_NAME)}&am=${payable}&cu=INR&tn=Bill-${currentBillNo}`;
+      document.getElementById('upi-link').href = upiUrl;
+      document.getElementById('upi-qr').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUrl)}`;
+    }
+
+    async function saveCurrentInvoice() {
+      const customerName = document.getElementById('in-cust-name').value.trim() || 'Customer';
+      const date = document.getElementById('out-date').innerText;
+      const subtotal = items.reduce((sum, it) => sum + it.total, 0);
+      const discount = parseFloat(document.getElementById('in-discount').value) || 0;
+      const payable = Math.max(0, subtotal - discount);
+
+      const res = await fetch('/api/invoices', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          billNo: currentBillNo,
+          customerName,
+          date,
+          subtotal,
+          discount,
+          payable,
+          items,
+          previewPosters,
+          hdPosters
+        })
+      });
+      const data = await res.json();
+      if (data.success) {
+        currentToken = data.token;
+        document.getElementById('out-cust-id').innerText = data.fullClientId;
+        const shareUrl = `${window.location.origin}/client/${data.fullClientId}`;
+        prompt(`✅ Bill Saved! Copy & Send this private link to Customer:`, shareUrl);
+      } else {
+        alert('❌ Save failed: ' + (data.error || 'Unknown error'));
+      }
+    }
+
+    async function saveAndPrint() {
+      await saveCurrentInvoice();
+      window.print();
+    }
+
+    async function nextInvoice() {
+      items = [];
+      hdPosters = [];
+      previewPosters = [];
+      document.getElementById('in-cust-name').value = '';
+      document.getElementById('in-discount').value = 0;
+      document.getElementById('in-poster-file').value = '';
+      document.getElementById('in-poster-url').value = '';
+      renderAttachedPosters();
+      updateLiveMeta();
+      renderItems();
+      await fetchNextBillNo();
+      recalculate();
+    }
+
+    function copyClientShareLink(fullCid) {
+      const url = `${window.location.origin}/client/${fullCid}`;
+      navigator.clipboard.writeText(url).then(() => alert('Client Share Link Copied!\n' + url));
+    }
+
+    async function openBillsModal() {
+      document.getElementById('bills-modal').style.display = 'flex';
+      const container = document.getElementById('full-bills-container');
+      container.innerHTML = '<p style="font-size:13px; color:var(--text-muted);">Loading bills from TiDB...</p>';
+
+      const res = await fetch('/api/invoices');
+      const bills = await res.json();
+      if (!bills.length) {
+        container.innerHTML = '<p style="font-size:13px; color:var(--text-muted);">No saved bills found.</p>';
+        return;
+      }
+
+      container.innerHTML = bills.map(b => `
+        <div class="bill-history-card">
+          <div>
+            <strong style="font-size:13.5px; color:var(--accent);">${b.full_client_id}</strong> — <strong>${b.customer_name}</strong>
+            <span style="font-size:12px; color:var(--text-muted); margin-left:6px;">(${b.bill_date})</span>
+            ${b.hd_posters && b.hd_posters.length ? `<span style="font-size:10px; background:rgba(16,185,129,0.2); color:#10b981; padding:2px 6px; border-radius:6px; margin-left:6px;">${b.hd_posters.length} Poster(s)</span>` : ''}<br>
+            <small style="color:var(--text-muted); display:block; margin:4px 0;">${b.itemsSummary || 'No items'}</small>
+            <strong style="color:#10b981; font-size:13px;">Payable: ₹${b.payable}/-</strong>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; shrink:0;">
+            <button onclick="copyClientShareLink('${b.full_client_id}')" style="background:#3b82f6; color:#fff;">Copy Link</button>
+            <button onclick='loadBillToEditor(${JSON.stringify(b)})' style="background:#f59e0b; color:#09090b;">Edit</button>
+            <button onclick="deleteBill(${b.bill_no})" style="background:#ef4444; color:#fff;">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function loadBillToEditor(b) {
+      currentBillNo = b.bill_no;
+      currentToken = b.access_token || '';
+      document.getElementById('out-bill-no').innerText = b.bill_no;
+      document.getElementById('out-cust-id').innerText = b.full_client_id;
+      document.getElementById('in-cust-name').value = b.customer_name;
+      document.getElementById('out-date').innerText = b.bill_date;
+      document.getElementById('in-discount').value = b.discount || 0;
+      hdPosters = b.hd_posters || [];
+      previewPosters = b.preview_posters || [];
+      renderAttachedPosters();
+      items = b.items || [];
+      updateLiveMeta();
+      renderItems();
+      recalculate();
+      closeBillsModal();
+    }
+
+    async function deleteBill(billNo) {
+      if (!confirm(`Delete Bill #${billNo}?`)) return;
+      const res = await fetch(`/api/invoices/${billNo}`, { method: 'DELETE' });
+      if (res.ok) openBillsModal();
+    }
+
+    function closeBillsModal() {
+      document.getElementById('bills-modal').style.display = 'none';
+    }
+  </script>
+</body>
+</html>
