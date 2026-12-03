@@ -208,17 +208,25 @@
         <!-- Category Filters -->
         <div id="categoryFilters" class="flex flex-wrap items-center gap-2">
           <button data-cat="All" class="filter-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500 text-zinc-950 transition-all">All Works</button>
-          <button data-cat="Posters" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-surface text-zinc-400 hover:text-white border border-zinc-800 transition-all">Posters</button>
-          <button data-cat="Logos" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-surface text-zinc-400 hover:text-white border border-zinc-800 transition-all">Logos</button>
-          <button data-cat="Book Layout" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-surface text-zinc-400 hover:text-white border border-zinc-800 transition-all">Book Layout</button>
-          <button data-cat="Video/Reels" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-surface text-zinc-400 hover:text-white border border-zinc-800 transition-all">Video/Reels</button>
-          <button data-cat="Web Apps" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-surface text-zinc-400 hover:text-white border border-zinc-800 transition-all">Web Apps</button>
+          <% const uniqueCats = [...new Set(works.map(w => w.category).filter(Boolean))]; %>
+          <% uniqueCats.forEach(cat => { %>
+            <button data-cat="<%= cat %>" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-surface text-zinc-400 hover:text-white border border-zinc-800 transition-all"><%= cat %></button>
+          <% }) %>
         </div>
       </div>
 
       <!-- Portfolio Grid -->
       <div id="worksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <% works.forEach(work => { %>
+          <%
+            let cardImgs = [work.image];
+            try {
+              if (work.images_json && work.images_json.startsWith('[')) {
+                const parsed = JSON.parse(work.images_json);
+                if (parsed.length > 0) cardImgs = parsed;
+              }
+            } catch (e) {}
+          %>
           <article
             data-category="<%= work.category %>"
             onclick="openWorkDetail(<%= JSON.stringify(work) %>)"
@@ -231,6 +239,11 @@
                 <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-obsidian/85 backdrop-blur-md border border-zinc-700/80 text-[11px] font-semibold text-amber-400">
                   <%= work.category %>
                 </span>
+                <% if (cardImgs.length > 1) { %>
+                  <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-amber-500 text-zinc-950 text-[11px] font-extrabold shadow">
+                    <i class="fa-regular fa-images mr-1"></i><%= cardImgs.length %> Posters
+                  </span>
+                <% } %>
                 <span class="absolute bottom-3 right-3 w-8 h-8 rounded-full bg-amber-500 text-zinc-950 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-md">
                   <i class="fa-solid fa-expand text-xs"></i>
                 </span>
@@ -383,11 +396,20 @@
   <div id="workDetailModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-surface border border-zinc-800 rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl animate-modal my-auto">
       <div class="grid grid-cols-1 lg:grid-cols-12">
-        <div class="lg:col-span-7 bg-obsidian flex items-center justify-center relative min-h-[260px] sm:min-h-[420px] border-b lg:border-b-0 lg:border-r border-zinc-800">
-          <img id="detailModalImage" src="" alt="Project Preview" class="w-full h-full max-h-[540px] object-cover" />
-          <span id="detailModalCategory" class="absolute top-4 left-4 px-3 py-1 rounded-full bg-obsidian/85 backdrop-blur-md border border-amber-500/30 text-amber-400 text-xs font-semibold"></span>
+        <!-- Left Image & Multi-Poster Thumbnails -->
+        <div class="lg:col-span-7 bg-obsidian flex flex-col justify-between relative min-h-[260px] sm:min-h-[420px] border-b lg:border-b-0 lg:border-r border-zinc-800">
+          <div onclick="openFullPoster()" title="Click to view Full Size" class="relative flex-1 flex items-center justify-center cursor-zoom-in group overflow-hidden">
+            <img id="detailModalImage" src="" alt="Project Preview" class="w-full h-full max-h-[470px] object-contain bg-black" />
+            <span id="detailModalCategory" class="absolute top-4 left-4 px-3 py-1 rounded-full bg-obsidian/85 backdrop-blur-md border border-amber-500/30 text-amber-400 text-xs font-semibold"></span>
+            <span class="absolute bottom-4 right-4 px-3.5 py-2 rounded-xl bg-black/80 backdrop-blur-md border border-zinc-700 text-white text-xs font-semibold flex items-center gap-1.5 group-hover:bg-amber-500 group-hover:text-zinc-950 transition-all">
+              <i class="fa-solid fa-up-right-and-down-left-from-center"></i>
+              <span>Full Size</span>
+            </span>
+          </div>
+          <div id="detailModalThumbs" class="hidden p-3 bg-zinc-950 border-t border-zinc-800 flex items-center gap-2 overflow-x-auto"></div>
         </div>
 
+        <!-- Right Details -->
         <div class="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between">
           <div>
             <div class="flex items-start justify-between gap-3">
@@ -430,6 +452,14 @@
         </div>
       </div>
     </div>
+  </div>
+
+  <!-- FULL-SCREEN POSTER LIGHTBOX -->
+  <div id="fullPosterModal" onclick="closeModal('fullPosterModal')" class="fixed inset-0 z-[60] hidden bg-black/95 backdrop-blur-md flex items-center justify-center p-2 sm:p-6 cursor-zoom-out">
+    <button type="button" onclick="closeModal('fullPosterModal')" class="fixed top-4 right-4 z-[70] w-11 h-11 rounded-2xl bg-zinc-900/90 hover:bg-amber-500 border border-zinc-700 text-white hover:text-zinc-950 flex items-center justify-center text-lg shadow-2xl transition-all">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+    <img id="fullPosterImg" src="" alt="Full Size Poster" onclick="event.stopPropagation()" class="max-w-full max-h-[94vh] object-contain rounded-xl shadow-2xl cursor-default" />
   </div>
 
   <!-- QUICK ACCOUNT & PAYMENT MODAL -->
@@ -508,7 +538,7 @@
       <div class="flex justify-between items-center pb-4 border-b border-zinc-800">
         <div>
           <h3 class="font-display font-bold text-xl text-white">Client Bill & Poster Portal</h3>
-          <p class="text-xs text-zinc-400">Enter your Customer ID (e.g. CID-2609-1001 or 1001)</p>
+          <p class="text-xs text-zinc-400">Enter your Secret Customer ID (e.g. CID-2609-1001-XXXXXX)</p>
         </div>
         <button onclick="document.getElementById('clientPortalModal').classList.add('hidden')" class="w-9 h-9 rounded-xl bg-zinc-900 text-zinc-400 hover:text-white">
           <i class="fa-solid fa-xmark"></i>
@@ -516,7 +546,7 @@
       </div>
 
       <div class="flex gap-2.5 mt-5">
-        <input type="text" id="clientSearchInput" placeholder="Enter Customer ID (e.g. CID-2609-1017)..." class="flex-1 px-4 py-3 rounded-xl bg-[#09090b] border border-zinc-800 focus:border-amber-500 focus:outline-none text-sm text-white uppercase" />
+        <input type="text" id="clientSearchInput" placeholder="Enter Customer ID (e.g. CID-2609-1017-XXXXXX)..." class="flex-1 px-4 py-3 rounded-xl bg-[#09090b] border border-zinc-800 focus:border-amber-500 focus:outline-none text-sm text-white uppercase" />
         <button onclick="searchClientBill()" class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-sm">
           Search
         </button>
@@ -541,7 +571,8 @@
       updateThemeIcons();
     }
     updateThemeIcons();
-function openClientPortal() {
+
+    function openClientPortal() {
       document.getElementById('clientPortalModal').classList.remove('hidden');
       document.getElementById('clientSearchInput').focus();
     }
@@ -574,7 +605,6 @@ function openClientPortal() {
           </tr>
         `).join('');
 
-        // ഒന്നിലധികം പോസ്റ്ററുകൾ ഉണ്ടെങ്കിലും അവയെല്ലാം Download/Save-As ബ്ലോക്ക് ചെയ്ത് കാണിക്കുന്നു
         const posters = data.preview_posters || (data.poster_image ? [data.poster_image] : []);
         const posterSection = posters.length > 0 ? `
           <div class="p-4 rounded-2xl bg-[#09090b] border border-zinc-800 space-y-3 select-none" oncontextmenu="return false;">
@@ -597,7 +627,6 @@ function openClientPortal() {
                     style="-webkit-touch-callout: none; -webkit-user-select: none; user-select: none;"
                     class="w-full h-52 object-contain bg-zinc-950 pointer-events-none select-none blur-[0.4px]"
                   />
-                  <!-- Transparent Shield Overlay (Blocks Right-Click / Long-Press / Save As) -->
                   <div class="absolute inset-0 bg-transparent z-10" oncontextmenu="return false;"></div>
                   <div class="p-2 bg-zinc-900/95 border-t border-zinc-800 text-center">
                     <span class="text-[11px] font-semibold text-zinc-400">
@@ -612,7 +641,6 @@ function openClientPortal() {
 
         resultDiv.innerHTML = `
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <!-- Bill Details Card -->
             <div class="p-5 rounded-2xl bg-[#09090b] border border-zinc-800 space-y-4">
               <div class="flex justify-between items-start border-b border-zinc-800 pb-3">
                 <div>
@@ -650,7 +678,6 @@ function openClientPortal() {
               </div>
             </div>
 
-            <!-- Protected Multi-Poster Preview Card -->
             <div>${posterSection}</div>
           </div>
         `;
@@ -659,12 +686,10 @@ function openClientPortal() {
       }
     }
 
-    // Enter കീ അമർത്തിയാലും സെർച്ച് ആകാൻ
     document.getElementById('clientSearchInput')?.addEventListener('keydown', function(e) {
       if (e.key === 'Enter') searchClientBill();
     });
 
-    // കസ്റ്റമർക്ക് അയച്ചുകൊടുക്കുന്ന ലിങ്ക് (/client/CID-2609-1018-XXXXXX) തുറക്കുമ്പോൾ ഓട്ടോ-സെർച്ച് ചെയ്യാൻ
     const autoCidFromUrl = "<%= typeof autoCid !== 'undefined' ? autoCid : '' %>";
     if (autoCidFromUrl) {
       openClientPortal();
@@ -709,7 +734,15 @@ function openClientPortal() {
     });
 
     function openWorkDetail(work) {
-      document.getElementById('detailModalImage').src = work.image;
+      let imgs = [work.image];
+      try {
+        if (work.images_json && work.images_json.startsWith('[')) {
+          const parsed = JSON.parse(work.images_json);
+          if (parsed.length > 0) imgs = parsed;
+        }
+      } catch (e) {}
+
+      document.getElementById('detailModalImage').src = imgs[0];
       document.getElementById('detailModalCategory').innerText = work.category;
       document.getElementById('detailModalTitle').innerText = work.title;
       document.getElementById('detailModalClient').innerText = work.client || 'Private Client';
@@ -717,11 +750,37 @@ function openClientPortal() {
       document.getElementById('detailModalTools').innerText = work.tools || 'Adobe Creative Suite';
       document.getElementById('detailModalDesc').innerText = work.description;
 
+      const thumbsBox = document.getElementById('detailModalThumbs');
+      if (imgs.length > 1) {
+        thumbsBox.classList.remove('hidden');
+        thumbsBox.innerHTML = imgs.map((src) => `
+          <img src="${src}" onclick="document.getElementById('detailModalImage').src='${src}'"
+            class="w-14 h-14 rounded-lg object-cover border-2 border-zinc-700 hover:border-amber-500 cursor-pointer shrink-0 transition-all" />
+        `).join('');
+      } else {
+        thumbsBox.classList.add('hidden');
+        thumbsBox.innerHTML = '';
+      }
+
       document.getElementById('detailInquireBtn').onclick = () => {
         openWhatsApp(`Hi <%= settings.brand %>! I saw "${work.title}" (${work.category}) on your portfolio and would like to discuss a similar project.`);
       };
       document.getElementById('workDetailModal').classList.remove('hidden');
     }
+
+    function openFullPoster() {
+      const src = document.getElementById('detailModalImage').src;
+      if (!src) return;
+      document.getElementById('fullPosterImg').src = src;
+      document.getElementById('fullPosterModal').classList.remove('hidden');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeModal('fullPosterModal');
+        closeModal('workDetailModal');
+      }
+    });
 
     function openAccountModal() {
       document.getElementById('accountQuickModal').classList.remove('hidden');

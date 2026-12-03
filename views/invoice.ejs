@@ -55,12 +55,20 @@
     </div>
   </div>
 
-  <!-- Saved Bills Modal -->
-  <div id="bills-modal" class="no-print modal-overlay">
+ <!-- Saved Bills Modal -->
+  <div id="bills-modal" onclick="if(event.target===this) closeBillsModal()" class="no-print modal-overlay">
     <div class="modal-box">
       <div class="modal-header">
-        <h3>Saved Bills History (TiDB Cloud)</h3>
-        <button type="button" class="btn-close" onclick="closeBillsModal()">✕ Close</button>
+        <div>
+          <h3>Saved Bills & Artworks</h3>
+          <span style="font-size:11px; color:var(--text-muted);">Click Edit to load into A5 editor or Copy Link to share</span>
+        </div>
+        <button type="button" class="btn-close" onclick="closeBillsModal()" title="Close">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-search-bar">
+        <input type="text" id="historySearchInput" placeholder="Search by Customer Name, Bill No, or CID..." oninput="filterHistoryList()">
       </div>
       <div id="full-bills-container" class="modal-body"></div>
     </div>

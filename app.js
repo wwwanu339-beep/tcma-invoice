@@ -67,7 +67,7 @@ async function initDB() {
         profile_image LONGTEXT
       )
     `);
-    try { await conn.query(`ALTER TABLE tcma_settings ADD COLUMN logo_image LONGTEXT, ADD COLUMN profile_image LONGTEXT`); } catch (e) {}
+try { await conn.query(`ALTER TABLE tcma_works ADD COLUMN images_json LONGTEXT`); } catch (e) {}
 
     // 2. Works Table
     await conn.query(`
@@ -221,15 +221,30 @@ app.get('/admin/logout', (req, res) => {
 
 app.post('/admin/works/add', requireAdmin, async (req, res) => {
   try {
-    const { title, category, client, tools, work_date, image_base64, image_url, description } = req.body;
-    const finalImage = (image_base64 && image_base64.trim()) || (image_url && image_url.trim()) || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80';
+    const { title, category, custom_category, client, tools, work_date, images_base64_json, image_url, description } = req.body;
+    const finalCategory = (custom_category && custom_category.trim()) ? custom_category.trim() : category;
+
+    let imagesList = [];
+    if (images_base64_json && images_base64_json.trim()) {
+      try { imagesList = JSON.parse(images_base64_json); } catch (e) {}
+    }
+    if (image_url && image_url.trim()) {
+      // കോമ ഇട്ട് ഒന്നിലധികം URL നൽകിയാലും എടുക്കും
+      const urls = image_url.split(',').map(u => u.trim()).filter(Boolean);
+      imagesList.push(...urls);
+    }
+    if (imagesList.length === 0) {
+      imagesList.push('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80');
+    }
+
+    const coverImage = imagesList[0];
     const finalDate = (work_date && work_date.trim()) || new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
     await pool.query(
-      'INSERT INTO tcma_works (title, category, client, tools, work_date, image, description, is_published) VALUES (?, ?, ?, ?, ?, ?, ?, 1)',
-      [title.trim(), category, client.trim() || 'TCMA Client', tools.trim() || 'Adobe Creative Suite', finalDate, finalImage, description.trim()]
+      'INSERT INTO tcma_works (title, category, client, tools, work_date, image, images_json, description, is_published) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)',
+      [title.trim(), finalCategory, client.trim() || 'TCMA Client', tools.trim() || 'Adobe Creative Suite', finalDate, coverImage, JSON.stringify(imagesList), description.trim()]
     );
-    res.redirect('/admin?msg=New+work+published+to+TiDB+database!');
+    res.redirect('/admin?msg=Work+gallery+published+to+TiDB+database!');
   } catch (err) {
     res.redirect('/admin?msg=Upload+Error:+' + encodeURIComponent(err.message));
   }
