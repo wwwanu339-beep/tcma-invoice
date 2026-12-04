@@ -233,14 +233,14 @@
     </div>
   </section>
 
-  <!-- Filterable Portfolio Section (Shows Latest 9 per Category) -->
+  <!-- Filterable Portfolio Section (Shows Latest 9 per Category + See More) -->
   <section id="portfolio" class="py-16 border-t border-zinc-900 bg-zinc-950/40">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
         <div>
           <span class="text-xs font-bold uppercase tracking-widest text-amber-400">Latest 9 Showcase</span>
           <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-white mt-1">Portfolio Showcase</h2>
-          <p class="text-sm text-zinc-400 mt-1.5">Showing the latest 9 works per category. Click any project card to inspect full-size artwork & details.</p>
+          <p class="text-sm text-zinc-400 mt-1.5">Showing the latest 9 works per category. Click any project card to inspect artwork, play video, or read PDF.</p>
         </div>
 
         <!-- Category Filters -->
@@ -277,11 +277,25 @@
                 <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-obsidian/85 backdrop-blur-md border border-zinc-700/80 text-[11px] font-semibold text-amber-400">
                   <%= work.category %>
                 </span>
-                <% if (cardImgs.length > 1) { %>
+
+                <% if (work.media_type === 'video') { %>
+                  <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-red-600 text-white text-[11px] font-bold shadow">
+                    <i class="fa-solid fa-play mr-1"></i>Video
+                  </span>
+                <% } else if (work.media_type === 'pdf') { %>
+                  <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-bold shadow">
+                    <i class="fa-solid fa-file-pdf mr-1"></i>PDF
+                  </span>
+                <% } else if (work.media_type === 'audio') { %>
+                  <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold shadow">
+                    <i class="fa-solid fa-music mr-1"></i>Audio
+                  </span>
+                <% } else if (cardImgs.length > 1) { %>
                   <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-amber-500 text-zinc-950 text-[11px] font-extrabold shadow">
                     <i class="fa-regular fa-images mr-1"></i><%= cardImgs.length %> Posters
                   </span>
                 <% } %>
+
                 <span class="absolute bottom-3 right-3 w-8 h-8 rounded-full bg-amber-500 text-zinc-950 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-md">
                   <i class="fa-solid fa-expand text-xs"></i>
                 </span>
@@ -304,15 +318,16 @@
           </article>
         <% }) %>
       </div>
-    </div>
-  </section>
-  <!-- See More / Show Less Button -->
-      <div id="seeMoreWrapper" class="mt-10 text-center hidden" style="padding-bottom: 40px;">
+
+      <!-- See More / Show Less Button (Inside Portfolio Section) -->
+      <div id="seeMoreWrapper" class="mt-10 text-center hidden">
         <button type="button" id="seeMoreBtn" onclick="toggleSeeMoreWorks()" class="px-6 py-3 rounded-xl bg-surface hover:bg-amber-500 border border-zinc-800 hover:border-amber-500 text-zinc-200 hover:text-zinc-950 font-semibold text-xs sm:text-sm transition-all inline-flex items-center gap-2 shadow-lg">
           <span id="seeMoreText">See More Works</span>
           <i id="seeMoreIcon" class="fa-solid fa-chevron-down text-xs"></i>
         </button>
       </div>
+    </div>
+  </section>
 
   <!-- Account & Payment Details Section -->
   <section id="account" class="py-16 border-t border-zinc-900">
@@ -435,22 +450,26 @@
       </div>
     </div>
   </footer>
-  
 
-  <!-- WORK DETAILS PREVIEW MODAL -->
+  <!-- WORK DETAILS PREVIEW MODAL (Supports Images, Video, PDF, Audio) -->
   <div id="workDetailModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-surface border border-zinc-800 rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl animate-modal my-auto">
       <div class="grid grid-cols-1 lg:grid-cols-12">
-        <!-- Left Image & Multi-Poster Thumbnails -->
-        <div class="lg:col-span-7 bg-obsidian flex flex-col justify-between relative min-h-[260px] sm:min-h-[420px] border-b lg:border-b-0 lg:border-r border-zinc-800">
-          <div onclick="openFullPoster()" title="Click to view Full Size" class="relative flex-1 flex items-center justify-center cursor-zoom-in group overflow-hidden">
+        <!-- Left Media Stage -->
+        <div class="lg:col-span-7 bg-obsidian flex flex-col justify-between relative min-h-[280px] sm:min-h-[440px] border-b lg:border-b-0 lg:border-r border-zinc-800">
+          <!-- Image Stage -->
+          <div id="detailImageStage" onclick="openFullPoster()" title="Click to view Full Size" class="relative flex-1 flex items-center justify-center cursor-zoom-in group overflow-hidden">
             <img id="detailModalImage" src="" alt="Project Preview" class="w-full h-full max-h-[470px] object-contain bg-black" />
-            <span id="detailModalCategory" class="absolute top-4 left-4 px-3 py-1 rounded-full bg-obsidian/85 backdrop-blur-md border border-amber-500/30 text-amber-400 text-xs font-semibold"></span>
             <span class="absolute bottom-4 right-4 px-3.5 py-2 rounded-xl bg-black/80 backdrop-blur-md border border-zinc-700 text-white text-xs font-semibold flex items-center gap-1.5 group-hover:bg-amber-500 group-hover:text-zinc-950 transition-all">
               <i class="fa-solid fa-up-right-and-down-left-from-center"></i>
               <span>Full Size</span>
             </span>
           </div>
+
+          <!-- Dynamic Video / PDF / Audio Stage -->
+          <div id="detailDynamicMediaStage" class="hidden flex-1 flex items-center justify-center bg-black min-h-[320px] sm:min-h-[440px]"></div>
+
+          <span id="detailModalCategory" class="absolute top-4 left-4 z-10 px-3 py-1 rounded-full bg-obsidian/85 backdrop-blur-md border border-amber-500/30 text-amber-400 text-xs font-semibold"></span>
           <div id="detailModalThumbs" class="hidden p-3 bg-zinc-950 border-t border-zinc-800 flex items-center gap-2 overflow-x-auto"></div>
         </div>
 
@@ -760,6 +779,7 @@
       copyTextToClipboard(formatted, 'Complete Account Details');
     }
 
+    // Portfolio Filter + See More (9 items default)
     let currentSelectedCategory = 'All';
     let showAllInCategory = false;
 
@@ -773,7 +793,6 @@
       const limit = showAllInCategory ? matchingCards.length : 9;
       matchingCards.slice(0, limit).forEach(card => card.classList.remove('hidden'));
 
-      // 9-ൽ കൂടുതൽ വർക്കുകൾ ഉണ്ടെങ്കിൽ മാത്രം See More ബട്ടൺ കാണിക്കുന്നു
       const wrapper = document.getElementById('seeMoreWrapper');
       const btnText = document.getElementById('seeMoreText');
       const btnIcon = document.getElementById('seeMoreIcon');
@@ -804,14 +823,24 @@
           b.className = 'filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-surface text-zinc-400 hover:text-white border border-zinc-800 transition-all';
         });
         btn.className = 'filter-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500 text-zinc-950 transition-all';
-        showAllInCategory = false; // പുതിയ കാറ്റഗറി തിരഞ്ഞെടുക്കുമ്പോൾ വീണ്ടും 9 എണ്ണം മുതൽ കാണിക്കാൻ
+        showAllInCategory = false;
         applyPortfolioFilter(btn.dataset.cat);
       });
     });
 
     applyPortfolioFilter('All');
 
+    // Convert YouTube & Google Drive links to Embed URLs
+    function getEmbedUrl(url) {
+      if (!url) return '';
+      const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      if (ytMatch) return `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1`;
+      const gdMatch = url.match(/drive\.google\.com\/file\/d\/([^/]+)/);
+      if (gdMatch) return `https://drive.google.com/file/d/${gdMatch[1]}/preview`;
+      return url;
+    }
 
+    // Open Work Details (Image Gallery, Video Player, PDF Viewer, or Audio Player)
     function openWorkDetail(work) {
       let imgs = [work.image];
       try {
@@ -821,7 +850,14 @@
         }
       } catch (e) {}
 
-      document.getElementById('detailModalImage').src = imgs[0];
+      const imgStage = document.getElementById('detailImageStage');
+      const mediaStage = document.getElementById('detailDynamicMediaStage');
+      const thumbsBox = document.getElementById('detailModalThumbs');
+
+      // Reset media stage default classes
+      mediaStage.className = 'hidden flex-1 flex items-center justify-center bg-black min-h-[320px] sm:min-h-[440px]';
+      mediaStage.innerHTML = '';
+
       document.getElementById('detailModalCategory').innerText = work.category;
       document.getElementById('detailModalTitle').innerText = work.title;
       document.getElementById('detailModalClient').innerText = work.client || 'Private Client';
@@ -829,16 +865,54 @@
       document.getElementById('detailModalTools').innerText = work.tools || 'Adobe Creative Suite';
       document.getElementById('detailModalDesc').innerText = work.description;
 
-      const thumbsBox = document.getElementById('detailModalThumbs');
-      if (imgs.length > 1) {
-        thumbsBox.classList.remove('hidden');
-        thumbsBox.innerHTML = imgs.map((src) => `
-          <img src="${src}" onclick="document.getElementById('detailModalImage').src='${src}'"
-            class="w-14 h-14 rounded-lg object-cover border-2 border-zinc-700 hover:border-amber-500 cursor-pointer shrink-0 transition-all" />
-        `).join('');
-      } else {
+      const mType = work.media_type || 'image';
+      const mUrl = work.media_url || '';
+
+      if (mType === 'video' && mUrl) {
+        imgStage.classList.add('hidden');
         thumbsBox.classList.add('hidden');
-        thumbsBox.innerHTML = '';
+        mediaStage.classList.remove('hidden');
+
+        const embedUrl = getEmbedUrl(mUrl);
+        if (embedUrl.includes('youtube.com/embed') || embedUrl.includes('drive.google.com')) {
+          mediaStage.innerHTML = `<iframe src="${embedUrl}" class="w-full h-[340px] sm:h-[460px]" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+        } else {
+          mediaStage.innerHTML = `<video src="${mUrl}" controls autoplay playsinline class="w-full max-h-[470px] bg-black"></video>`;
+        }
+      } else if (mType === 'pdf' && mUrl) {
+        imgStage.classList.add('hidden');
+        thumbsBox.classList.add('hidden');
+        mediaStage.classList.remove('hidden');
+
+        const embedUrl = getEmbedUrl(mUrl);
+        mediaStage.innerHTML = `
+          <div class="w-full h-full flex flex-col">
+            <iframe src="${embedUrl}" class="w-full h-[360px] sm:h-[440px] bg-white" frameborder="0"></iframe>
+            <a href="${mUrl}" target="_blank" class="py-2.5 bg-zinc-900 text-center text-xs font-bold text-amber-400 hover:underline">
+              <i class="fa-solid fa-up-right-from-square mr-1"></i> Open Full PDF in New Tab
+            </a>
+          </div>
+        `;
+      } else if (mType === 'audio' && mUrl) {
+        imgStage.classList.remove('hidden');
+        document.getElementById('detailModalImage').src = imgs[0];
+        thumbsBox.classList.add('hidden');
+        mediaStage.className = 'p-4 bg-zinc-950 border-t border-zinc-800';
+        mediaStage.innerHTML = `<audio src="${mUrl}" controls autoplay class="w-full"></audio>`;
+      } else {
+        imgStage.classList.remove('hidden');
+        document.getElementById('detailModalImage').src = imgs[0];
+
+        if (imgs.length > 1) {
+          thumbsBox.classList.remove('hidden');
+          thumbsBox.innerHTML = imgs.map((src) => `
+            <img src="${src}" onclick="document.getElementById('detailModalImage').src='${src}'"
+              class="w-14 h-14 rounded-lg object-cover border-2 border-zinc-700 hover:border-amber-500 cursor-pointer shrink-0 transition-all" />
+          `).join('');
+        } else {
+          thumbsBox.classList.add('hidden');
+          thumbsBox.innerHTML = '';
+        }
       }
 
       document.getElementById('detailInquireBtn').onclick = () => {
@@ -867,6 +941,9 @@
 
     function closeModal(id) {
       document.getElementById(id).classList.add('hidden');
+      if (id === 'workDetailModal') {
+        document.getElementById('detailDynamicMediaStage').innerHTML = '';
+      }
     }
 
     function openWhatsApp(customText) {

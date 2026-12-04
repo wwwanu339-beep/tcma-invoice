@@ -310,6 +310,33 @@
                 <div id="workMultiPreview" class="flex flex-wrap gap-2.5 pt-1"></div>
                 <input type="hidden" name="images_base64_json" id="imagesBase64JsonInput" />
               </div>
+              <!-- VIDEO / PDF / AUDIO / LINK ATTACHMENT -->
+              <div class="p-4 rounded-2xl bg-obsidian border border-zinc-800 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <label class="text-xs font-semibold text-amber-400">
+                    <i class="fa-solid fa-film mr-1.5"></i>Media Type (Image Gallery, Video/Reel, PDF Book, or Audio)
+                  </label>
+                  <select name="media_type" id="workMediaType" onchange="toggleMediaInputs()" class="px-3 py-1.5 rounded-xl bg-surface border border-zinc-700 text-xs font-bold text-white">
+                    <option value="image">Image / Poster Gallery Only</option>
+                    <option value="video">Video / Motion Reel (MP4 / YouTube / Drive)</option>
+                    <option value="pdf">PDF Document / Book Layout</option>
+                    <option value="audio">Audio / Theme Song (MP3)</option>
+                  </select>
+                </div>
+
+                <div id="extraMediaBox" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-zinc-800/80">
+                  <div>
+                    <label class="block text-[11px] text-zinc-400 mb-1">Upload Video / PDF / MP3 File (Max 25MB)</label>
+                    <input type="file" id="mediaFilePicker" accept="video/*,application/pdf,audio/*" class="text-xs text-zinc-400 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-emerald-500/20 file:text-emerald-300" />
+                    <input type="hidden" name="media_file_base64" id="mediaFileBase64Input" />
+                    <input type="hidden" name="media_file_name" id="mediaFileNameInput" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-zinc-400 mb-1">Or Paste YouTube / Google Drive / Direct File URL</label>
+                    <input type="url" name="media_url_input" placeholder="https://youtube.com/... or https://drive.google.com/..." class="w-full px-3.5 py-2 rounded-xl bg-surface border border-zinc-800 text-xs text-white" />
+                  </div>
+                </div>
+              </div>
 
               <div>
                 <label class="block text-xs font-semibold text-zinc-300 mb-1">Project Description *</label>
@@ -555,29 +582,42 @@
       </main>
     </div>
 
-    <!-- EDIT WORK MODAL -->
-    <div id="editModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div class="bg-surface border border-zinc-800 rounded-3xl max-w-xl w-full p-6 space-y-4">
+   <!-- EDIT WORK MODAL -->
+    <div id="editModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+      <div class="bg-surface border border-zinc-800 rounded-3xl max-w-xl w-full p-6 space-y-4 my-auto">
         <div class="flex justify-between items-center pb-3 border-b border-zinc-800">
           <h3 class="font-display font-bold text-lg text-white">Edit Project</h3>
           <button type="button" onclick="document.getElementById('editModal').classList.add('hidden')" class="text-zinc-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <form id="editWorkForm" method="POST" class="space-y-3">
-          <input type="text" id="edTitle" name="title" required class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-zinc-800 text-sm text-white" />
+          <input type="text" id="edTitle" name="title" required placeholder="Project Title" class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-zinc-800 text-sm text-white" />
           <select id="edCat" name="category" class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-zinc-800 text-sm text-white">
             <option value="Posters">Posters</option>
-            <option value="Logos">Logos</option>
-            <option value="Social Media">Social Media</option>
-            <option value="Book Layout">Book Layout</option>
-            <option value="Video/Reels">Video/Reels</option>
-            <option value="Web Apps">Web Apps</option>
+            <option value="Logos">Logos & Branding</option>
+            <option value="Social Media">Social Media & Status</option>
+            <option value="Flyers & Brochures">Flyers & Brochures</option>
+            <option value="Book Layout">Book & Magazine Layout</option>
+            <option value="Certificates & ID">Certificates & ID Cards</option>
+            <option value="Flex & Banners">Flex & Stage Banners</option>
+            <option value="Packaging">Packaging & Labels</option>
+            <option value="Video/Reels">Video / Motion Reels</option>
+            <option value="Web Apps">Web Apps & Portals</option>
           </select>
           <div class="grid grid-cols-2 gap-3">
             <input type="text" id="edClient" name="client" placeholder="Client" class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-zinc-800 text-sm text-white" />
             <input type="text" id="edDate" name="work_date" placeholder="Date" class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-zinc-800 text-sm text-white" />
           </div>
           <input type="text" id="edTools" name="tools" placeholder="Tools" class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-zinc-800 text-sm text-white" />
-          <input type="text" id="edImage" name="image" required placeholder="Image URL" class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-zinc-800 text-sm text-white" />
+          <input type="text" id="edImage" name="image" required placeholder="Cover Image URL" class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-zinc-800 text-sm text-white" />
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <select id="edMediaType" name="media_type" class="px-3 py-2 rounded-xl bg-obsidian border border-zinc-800 text-xs text-white">
+              <option value="image">Image Only</option>
+              <option value="video">Video / Reel</option>
+              <option value="pdf">PDF Document</option>
+              <option value="audio">Audio (MP3)</option>
+            </select>
+            <input type="text" id="edMediaUrl" name="media_url" placeholder="Video / PDF / Audio URL (Optional)" class="sm:col-span-2 px-3.5 py-2 rounded-xl bg-obsidian border border-zinc-800 text-xs text-white" />
+          </div>
           <textarea id="edDesc" name="description" rows="3" required class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-zinc-800 text-sm text-white"></textarea>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="document.getElementById('editModal').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-zinc-900 text-xs text-zinc-300">Cancel</button>
@@ -762,7 +802,8 @@
     function openEditWorkModal(w) {
       document.getElementById('editWorkForm').action = '/admin/works/edit/' + w.id;
       document.getElementById('edTitle').value = w.title;
-
+document.getElementById('edMediaType').value = w.media_type || 'image';
+      document.getElementById('edMediaUrl').value = w.media_url || '';
       const catSelect = document.getElementById('edCat');
       if (w.category && ![...catSelect.options].some(o => o.value === w.category)) {
         const opt = document.createElement('option');
@@ -901,6 +942,42 @@
 
     setupImageConverter('logoFilePicker', 'logoBase64Input', 'logoPreviewImg', 500);
     setupImageConverter('profileFilePicker', 'profileBase64Input', 'profilePreviewImg', 600);
+    function toggleMediaInputs() {
+      const type = document.getElementById('workMediaType').value;
+      const box = document.getElementById('extraMediaBox');
+      if (type === 'image') box.classList.add('hidden');
+      else box.classList.remove('hidden');
+    }
+
+    document.getElementById('mediaFilePicker')?.addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.size > 35 * 1024 * 1024) {
+        alert('File size 35MB-ൽ കൂടുതലാണ്! YouTube അല്ലെങ്കിൽ Google Drive ലിങ്ക് നൽകുക.');
+        e.target.value = '';
+        return;
+      }
+
+      const form = this.closest('form');
+      const submitBtn = form?.querySelector('button[type="submit"]');
+      const oldText = submitBtn ? submitBtn.innerText : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerText = 'Attaching Media File...';
+      }
+
+      document.getElementById('mediaFileNameInput').value = file.name;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        document.getElementById('mediaFileBase64Input').value = evt.target.result;
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerText = oldText;
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
   </script>
 </body>
 </html>
