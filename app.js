@@ -64,10 +64,13 @@ async function initDB() {
         acc_upi VARCHAR(100),
         admin_pass VARCHAR(100),
         logo_image LONGTEXT,
-        profile_image LONGTEXT
+        profile_image LONGTEXT,
+        qualifications_json LONGTEXT,
+        socials_json LONGTEXT
       )
     `);
-try { await conn.query(`ALTER TABLE tcma_works ADD COLUMN images_json LONGTEXT`); } catch (e) {}
+    try { await conn.query(`ALTER TABLE tcma_settings ADD COLUMN logo_image LONGTEXT, ADD COLUMN profile_image LONGTEXT`); } catch (e) {}
+    try { await conn.query(`ALTER TABLE tcma_settings ADD COLUMN qualifications_json LONGTEXT, ADD COLUMN socials_json LONGTEXT`); } catch (e) {}
 
     // 2. Works Table
     await conn.query(`
@@ -79,12 +82,14 @@ try { await conn.query(`ALTER TABLE tcma_works ADD COLUMN images_json LONGTEXT`)
         tools VARCHAR(255),
         work_date VARCHAR(100),
         image LONGTEXT NOT NULL,
+        images_json LONGTEXT,
         description TEXT,
         is_published TINYINT(1) DEFAULT 1,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
     `);
     try { await conn.query(`ALTER TABLE tcma_works ADD COLUMN is_published TINYINT(1) DEFAULT 1`); } catch (e) {}
+    try { await conn.query(`ALTER TABLE tcma_works ADD COLUMN images_json LONGTEXT`); } catch (e) {}
 
     // 3. Invoices Table (With Security Token + Preview & HD Posters)
     await conn.query(`
@@ -122,8 +127,9 @@ try { await conn.query(`ALTER TABLE tcma_works ADD COLUMN images_json LONGTEXT`)
           id, brand, tagline, hero_badge, hero_title, hero_highlight,
           name, role, location, summary, skills,
           phone, whatsapp, email, insta, github, footer_about,
-          acc_holder, acc_bank, acc_number, acc_ifsc, acc_branch, acc_upi, admin_pass
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          acc_holder, acc_bank, acc_number, acc_ifsc, acc_branch, acc_upi, admin_pass,
+          qualifications_json, socials_json
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `, [
         1, 'TCMA DESIGNS', 'Creative & Web Studio',
         'Available for Freelance & Studio Projects • Kerala, India',
@@ -135,10 +141,15 @@ try { await conn.query(`ALTER TABLE tcma_works ADD COLUMN images_json LONGTEXT`)
         '+91 98470 00000', '+91 98470 00000', 'anastcma@gmail.com', '@tcma_designs', 'https://github.com/anastcma',
         'Delivering bespoke graphic design, publication layouts, motion visuals, and modern full-stack web applications.',
         'MUHAMMAD ANAS T C', 'Federal Bank', '14890100238910', 'FDRL0001489', 'Kottakkal Branch', 'anastcma@okicici',
-        process.env.ADMIN_PASSWORD || 'tcma2026'
+        process.env.ADMIN_PASSWORD || 'tcma2026',
+        JSON.stringify([{ degree: 'BA English & Political Science', institution: 'University of Calicut / IGNOU', year: '2026' }]),
+        JSON.stringify([
+          { platform: 'Instagram', url: 'https://instagram.com/tcma_designs' },
+          { platform: 'GitHub', url: 'https://github.com/anastcma' }
+        ])
       ]);
     }
-    console.log('✅ TiDB Cloud Connected & Migrated (Portfolio + Secure Multi-Poster Billing)');
+    console.log('✅ TiDB Cloud Connected & Migrated (Portfolio + Qualifications + Secure Billing)');
   } finally {
     conn.release();
   }
@@ -173,7 +184,17 @@ app.get('/', async (req, res) => {
     const [[settings]] = await pool.query('SELECT * FROM tcma_settings WHERE id = 1');
     const [works] = await pool.query('SELECT * FROM tcma_works WHERE is_published = 1 OR is_published IS NULL ORDER BY id DESC');
     const skillsArray = settings.skills ? settings.skills.split(',').map(s => s.trim()).filter(Boolean) : [];
-    res.render('dashboard', { settings, works, skillsArray, autoCid: req.query.cid || '' });
+    const qualificationsArray = parseJsonArray(settings.qualifications_json);
+    const socialsArray = parseJsonArray(settings.socials_json);
+
+    res.render('dashboard', {
+      settings,
+      works,
+      skillsArray,
+      qualificationsArray,
+      socialsArray,
+      autoCid: req.query.cid || ''
+    });
   } catch (err) {
     console.error('Home Route Error:', err);
     res.status(500).send('Database Error: ' + err.message);
@@ -219,6 +240,7 @@ app.get('/admin/logout', (req, res) => {
   res.redirect('/admin');
 });
 
+// Add Multi-Poster Work + Custom Category
 app.post('/admin/works/add', requireAdmin, async (req, res) => {
   try {
     const { title, category, custom_category, client, tools, work_date, images_base64_json, image_url, description } = req.body;
@@ -229,7 +251,6 @@ app.post('/admin/works/add', requireAdmin, async (req, res) => {
       try { imagesList = JSON.parse(images_base64_json); } catch (e) {}
     }
     if (image_url && image_url.trim()) {
-      // കോമ ഇട്ട് ഒന്നിലധികം URL നൽകിയാലും എടുക്കും
       const urls = image_url.split(',').map(u => u.trim()).filter(Boolean);
       imagesList.push(...urls);
     }
@@ -283,7 +304,8 @@ app.post('/admin/settings/bio', requireAdmin, async (req, res) => {
       brand, tagline, hero_badge, hero_title, hero_highlight,
       name, role, location, summary, skills,
       phone, whatsapp, email, insta, github, footer_about,
-      logo_base64, logo_url, profile_base64, profile_url
+      logo_base64, logo_url, profile_base64, profile_url,
+      qualifications_json, socials_json
     } = req.body;
 
     const [[current]] = await pool.query('SELECT logo_image, profile_image FROM tcma_settings WHERE id = 1');
@@ -295,16 +317,18 @@ app.post('/admin/settings/bio', requireAdmin, async (req, res) => {
         brand=?, tagline=?, hero_badge=?, hero_title=?, hero_highlight=?,
         name=?, role=?, location=?, summary=?, skills=?,
         phone=?, whatsapp=?, email=?, insta=?, github=?, footer_about=?,
-        logo_image=?, profile_image=?
+        logo_image=?, profile_image=?, qualifications_json=?, socials_json=?
       WHERE id = 1
     `, [
       brand.trim(), tagline.trim(), hero_badge.trim(), hero_title.trim(), hero_highlight.trim(),
       name.trim(), role.trim(), location.trim(), summary.trim(), skills.trim(),
       phone.trim(), whatsapp.trim(), email.trim(), insta.trim(), github.trim(), footer_about.trim(),
-      finalLogo, finalProfile
+      finalLogo, finalProfile,
+      qualifications_json || '[]',
+      socials_json || '[]'
     ]);
 
-    res.redirect('/admin?msg=Logo,+Profile+Photo+and+Bio+details+saved!');
+    res.redirect('/admin?msg=Qualifications,+Social+Profiles+and+Bio+details+saved!');
   } catch (err) {
     res.redirect('/admin?msg=Error:+' + encodeURIComponent(err.message));
   }
@@ -349,7 +373,6 @@ app.get('/api/next-bill-no', requireAdminApi, async (req, res) => {
   }
 });
 
-// Save / Update Invoice + Multi-Posters (Low-Res Preview + Original HD)
 app.post('/api/invoices', requireAdminApi, async (req, res) => {
   const { billNo, customerName, date, subtotal, discount, payable, items, previewPosters, hdPosters } = req.body;
   try {
@@ -385,8 +408,8 @@ app.post('/api/invoices', requireAdminApi, async (req, res) => {
         const [dup] = await pool.query('SELECT id FROM tcma_works WHERE title = ?', [workTitle]);
         if (dup.length === 0) {
           await pool.query(
-            'INSERT INTO tcma_works (title, category, client, tools, work_date, image, description, is_published) VALUES (?, ?, ?, ?, ?, ?, ?, 0)',
-            [workTitle, 'Posters', customerName || 'TCMA Client', 'Adobe Creative Suite', date, hdPosters[i], itemsSummary || 'Client custom design project']
+            'INSERT INTO tcma_works (title, category, client, tools, work_date, image, images_json, description, is_published) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0)',
+            [workTitle, 'Posters', customerName || 'TCMA Client', 'Adobe Creative Suite', date, hdPosters[i], JSON.stringify([hdPosters[i]]), itemsSummary || 'Client custom design project']
           );
         }
       }
@@ -400,7 +423,6 @@ app.post('/api/invoices', requireAdminApi, async (req, res) => {
   }
 });
 
-// Fetch All Invoices for Admin History
 app.get('/api/invoices', requireAdminApi, async (req, res) => {
   try {
     const [rows] = await pool.query('SELECT * FROM tcma_invoices ORDER BY bill_no DESC');
@@ -424,7 +446,6 @@ app.get('/api/invoices', requireAdminApi, async (req, res) => {
   }
 });
 
-// Delete Invoice
 app.delete('/api/invoices/:billNo', requireAdminApi, async (req, res) => {
   try {
     const [result] = await pool.query('DELETE FROM tcma_invoices WHERE bill_no = ?', [Number(req.params.billNo)]);
@@ -435,7 +456,6 @@ app.delete('/api/invoices/:billNo', requireAdminApi, async (req, res) => {
   }
 });
 
-// Public Secure Customer ID Lookup API (Requires CID-2609-1001-XXXXXX)
 app.get('/api/client-lookup/:cid', async (req, res) => {
   try {
     const raw = String(req.params.cid).trim().toUpperCase();
@@ -466,7 +486,7 @@ app.get('/api/client-lookup/:cid', async (req, res) => {
       subtotal: Number(invoice.subtotal || 0),
       discount: Number(invoice.discount || 0),
       payable: Number(invoice.payable || 0),
-      preview_posters: parseJsonArray(invoice.poster_image), // Only Low-Res Watermarked Previews
+      preview_posters: parseJsonArray(invoice.poster_image),
       upi_id: settings?.acc_upi || '',
       brand: settings?.brand || 'TCMA DESIGNS'
     });

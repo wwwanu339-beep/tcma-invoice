@@ -63,30 +63,26 @@
       <!-- Desktop Links -->
       <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-zinc-400">
         <a href="#portfolio" class="hover:text-amber-400 transition-colors">Works</a>
-        <a href="#about" class="hover:text-amber-400 transition-colors">Bio & Skills</a>
+        <a href="#about" class="hover:text-amber-400 transition-colors">Bio & Qualifications</a>
         <a href="#account" class="hover:text-amber-400 transition-colors">Account & Payment</a>
         <a href="#contact" class="hover:text-amber-400 transition-colors">Contact</a>
       </nav>
 
       <div class="flex items-center gap-2">
-        <!-- Bank / UPI Button -->
         <button onclick="openAccountModal()" class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 text-xs sm:text-sm font-medium transition-all">
           <i class="fa-solid fa-building-columns text-amber-400"></i>
           <span>Bank / UPI</span>
         </button>
 
-        <!-- Client ID Search Button -->
         <button onclick="openClientPortal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500 border border-amber-500/40 text-amber-300 hover:text-zinc-950 text-xs sm:text-sm font-semibold transition-all">
           <i class="fa-solid fa-magnifying-glass"></i>
           <span>Client ID</span>
         </button>
 
-        <!-- Dark / Light Theme Toggle -->
         <button type="button" onclick="toggleSiteTheme()" title="Switch Dark / Light Theme" class="themeToggleBtn w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-amber-400 flex items-center justify-center transition-all">
           <i class="fa-solid fa-sun text-xs sm:text-sm"></i>
         </button>
 
-        <!-- Admin Login Icon Button -->
         <a href="/admin" title="Admin Login" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-zinc-900 hover:bg-amber-500 border border-zinc-800 hover:border-amber-500 text-zinc-400 hover:text-zinc-950 flex items-center justify-center transition-all">
           <i class="fa-solid fa-lock text-xs sm:text-sm"></i>
         </a>
@@ -152,8 +148,8 @@
             </div>
 
             <!-- Skills Pills -->
-            <div class="py-5 border-b border-zinc-800">
-              <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 block mb-3">Core Expertise & Tools</span>
+            <div class="py-4 border-b border-zinc-800">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 block mb-2.5">Core Expertise & Tools</span>
               <div class="flex flex-wrap gap-2">
                 <% skillsArray.forEach(skill => { %>
                   <span class="px-3 py-1.5 rounded-xl bg-obsidian border border-zinc-800 text-xs font-medium text-zinc-300 hover:border-amber-500/40 hover:text-amber-300 transition-colors">
@@ -163,8 +159,32 @@
               </div>
             </div>
 
-            <!-- Quick Stats & Social Links -->
-            <div class="pt-5 flex flex-wrap items-center justify-between gap-4">
+            <!-- Qualifications / Education -->
+            <% if (typeof qualificationsArray !== 'undefined' && qualificationsArray.length > 0) { %>
+              <div class="py-4 border-b border-zinc-800">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 block mb-2.5">
+                  <i class="fa-solid fa-graduation-cap text-amber-400 mr-1"></i>Qualifications & Education
+                </span>
+                <div class="space-y-2">
+                  <% qualificationsArray.forEach(q => { %>
+                    <% if (q.degree) { %>
+                      <div class="flex items-start justify-between gap-2 text-xs">
+                        <div>
+                          <p class="font-semibold text-zinc-200"><%= q.degree %></p>
+                          <% if (q.institution) { %><p class="text-[11px] text-zinc-400"><%= q.institution %></p><% } %>
+                        </div>
+                        <% if (q.year) { %>
+                          <span class="px-2 py-0.5 rounded-md bg-obsidian border border-zinc-800 text-[10px] font-mono text-amber-400 shrink-0"><%= q.year %></span>
+                        <% } %>
+                      </div>
+                    <% } %>
+                  <% }) %>
+                </div>
+              </div>
+            <% } %>
+
+            <!-- Quick Stats & All Social Links -->
+            <div class="pt-4 flex flex-wrap items-center justify-between gap-4">
               <div class="flex items-center gap-5">
                 <div>
                   <span class="font-display font-bold text-xl text-white block"><%= String(works.length).padStart(2, '0') %>+</span>
@@ -177,13 +197,31 @@
                 </div>
               </div>
 
-              <div class="flex items-center gap-2">
-                <a href="https://instagram.com/<%= settings.insta.replace('@', '') %>" target="_blank" class="w-9 h-9 rounded-xl bg-zinc-900 hover:bg-amber-500 hover:text-zinc-950 border border-zinc-800 flex items-center justify-center text-zinc-300 transition-all" title="Instagram">
-                  <i class="fa-brands fa-instagram"></i>
-                </a>
-                <a href="<%= settings.github %>" target="_blank" class="w-9 h-9 rounded-xl bg-zinc-900 hover:bg-amber-500 hover:text-zinc-950 border border-zinc-800 flex items-center justify-center text-zinc-300 transition-all" title="GitHub">
-                  <i class="fa-brands fa-github"></i>
-                </a>
+              <div class="flex flex-wrap items-center gap-2">
+                <%
+                  const iconMap = {
+                    'Instagram': 'fa-brands fa-instagram',
+                    'Facebook': 'fa-brands fa-facebook-f',
+                    'YouTube': 'fa-brands fa-youtube',
+                    'Behance': 'fa-brands fa-behance',
+                    'Dribbble': 'fa-brands fa-dribbble',
+                    'LinkedIn': 'fa-brands fa-linkedin-in',
+                    'GitHub': 'fa-brands fa-github',
+                    'X / Twitter': 'fa-brands fa-x-twitter',
+                    'Website': 'fa-solid fa-globe'
+                  };
+                  const activeSocials = (typeof socialsArray !== 'undefined' && socialsArray.length > 0)
+                    ? socialsArray.filter(s => s.url)
+                    : [
+                        { platform: 'Instagram', url: 'https://instagram.com/' + settings.insta.replace('@', '') },
+                        { platform: 'GitHub', url: settings.github }
+                      ];
+                %>
+                <% activeSocials.forEach(soc => { %>
+                  <a href="<%= soc.url %>" target="_blank" class="w-9 h-9 rounded-xl bg-zinc-900 hover:bg-amber-500 hover:text-zinc-950 border border-zinc-800 flex items-center justify-center text-zinc-300 transition-all" title="<%= soc.platform %>">
+                    <i class="<%= iconMap[soc.platform] || 'fa-solid fa-link' %>"></i>
+                  </a>
+                <% }) %>
                 <a href="mailto:<%= settings.email %>" class="w-9 h-9 rounded-xl bg-zinc-900 hover:bg-amber-500 hover:text-zinc-950 border border-zinc-800 flex items-center justify-center text-zinc-300 transition-all" title="Email">
                   <i class="fa-solid fa-envelope"></i>
                 </a>
@@ -195,19 +233,19 @@
     </div>
   </section>
 
-  <!-- Filterable Portfolio Section -->
+  <!-- Filterable Portfolio Section (Shows Latest 9 per Category) -->
   <section id="portfolio" class="py-16 border-t border-zinc-900 bg-zinc-950/40">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
         <div>
-          <span class="text-xs font-bold uppercase tracking-widest text-amber-400">Selected Works</span>
+          <span class="text-xs font-bold uppercase tracking-widest text-amber-400">Latest 9 Showcase</span>
           <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-white mt-1">Portfolio Showcase</h2>
-          <p class="text-sm text-zinc-400 mt-1.5">Click any project card to inspect high-resolution artwork, client brief, and technical details.</p>
+          <p class="text-sm text-zinc-400 mt-1.5">Showing the latest 9 works per category. Click any project card to inspect full-size artwork & details.</p>
         </div>
 
         <!-- Category Filters -->
         <div id="categoryFilters" class="flex flex-wrap items-center gap-2">
-          <button data-cat="All" class="filter-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500 text-zinc-950 transition-all">All Works</button>
+          <button data-cat="All" class="filter-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500 text-zinc-950 transition-all">Latest 9 (All)</button>
           <% const uniqueCats = [...new Set(works.map(w => w.category).filter(Boolean))]; %>
           <% uniqueCats.forEach(cat => { %>
             <button data-cat="<%= cat %>" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-surface text-zinc-400 hover:text-white border border-zinc-800 transition-all"><%= cat %></button>
@@ -268,6 +306,13 @@
       </div>
     </div>
   </section>
+  <!-- See More / Show Less Button -->
+      <div id="seeMoreWrapper" class="mt-10 text-center hidden" style="padding-bottom: 40px;">
+        <button type="button" id="seeMoreBtn" onclick="toggleSeeMoreWorks()" class="px-6 py-3 rounded-xl bg-surface hover:bg-amber-500 border border-zinc-800 hover:border-amber-500 text-zinc-200 hover:text-zinc-950 font-semibold text-xs sm:text-sm transition-all inline-flex items-center gap-2 shadow-lg">
+          <span id="seeMoreText">See More Works</span>
+          <i id="seeMoreIcon" class="fa-solid fa-chevron-down text-xs"></i>
+        </button>
+      </div>
 
   <!-- Account & Payment Details Section -->
   <section id="account" class="py-16 border-t border-zinc-900">
@@ -293,7 +338,6 @@
             </div>
           </div>
 
-          <!-- Account Details Card Grid -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 w-full lg:max-w-2xl">
             <div onclick="copyTextToClipboard('<%= settings.acc_holder %>', 'Account Holder')" class="cursor-pointer group p-4 rounded-2xl bg-obsidian/90 border border-zinc-800 hover:border-amber-500/50 transition-all">
               <div class="flex items-center justify-between text-[11px] uppercase tracking-wider text-zinc-500 mb-1">
@@ -391,6 +435,7 @@
       </div>
     </div>
   </footer>
+  
 
   <!-- WORK DETAILS PREVIEW MODAL -->
   <div id="workDetailModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4 overflow-y-auto">
@@ -715,23 +760,57 @@
       copyTextToClipboard(formatted, 'Complete Account Details');
     }
 
+    let currentSelectedCategory = 'All';
+    let showAllInCategory = false;
+
+    function applyPortfolioFilter(selectedCat) {
+      currentSelectedCategory = selectedCat;
+      const cards = Array.from(document.querySelectorAll('.work-card'));
+      const matchingCards = cards.filter(card => selectedCat === 'All' || card.dataset.category === selectedCat);
+
+      cards.forEach(card => card.classList.add('hidden'));
+
+      const limit = showAllInCategory ? matchingCards.length : 9;
+      matchingCards.slice(0, limit).forEach(card => card.classList.remove('hidden'));
+
+      // 9-ൽ കൂടുതൽ വർക്കുകൾ ഉണ്ടെങ്കിൽ മാത്രം See More ബട്ടൺ കാണിക്കുന്നു
+      const wrapper = document.getElementById('seeMoreWrapper');
+      const btnText = document.getElementById('seeMoreText');
+      const btnIcon = document.getElementById('seeMoreIcon');
+
+      if (matchingCards.length > 9) {
+        wrapper.classList.remove('hidden');
+        if (showAllInCategory) {
+          btnText.innerText = 'Show Less (Latest 9)';
+          btnIcon.className = 'fa-solid fa-chevron-up text-xs';
+        } else {
+          const remaining = matchingCards.length - 9;
+          btnText.innerText = `See More Works (+${remaining} more)`;
+          btnIcon.className = 'fa-solid fa-chevron-down text-xs';
+        }
+      } else {
+        wrapper.classList.add('hidden');
+      }
+    }
+
+    function toggleSeeMoreWorks() {
+      showAllInCategory = !showAllInCategory;
+      applyPortfolioFilter(currentSelectedCategory);
+    }
+
     document.querySelectorAll('.filter-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.filter-btn').forEach(b => {
           b.className = 'filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-surface text-zinc-400 hover:text-white border border-zinc-800 transition-all';
         });
         btn.className = 'filter-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500 text-zinc-950 transition-all';
-        const selected = btn.dataset.cat;
-
-        document.querySelectorAll('.work-card').forEach(card => {
-          if (selected === 'All' || card.dataset.category === selected) {
-            card.classList.remove('hidden');
-          } else {
-            card.classList.add('hidden');
-          }
-        });
+        showAllInCategory = false; // പുതിയ കാറ്റഗറി തിരഞ്ഞെടുക്കുമ്പോൾ വീണ്ടും 9 എണ്ണം മുതൽ കാണിക്കാൻ
+        applyPortfolioFilter(btn.dataset.cat);
       });
     });
+
+    applyPortfolioFilter('All');
+
 
     function openWorkDetail(work) {
       let imgs = [work.image];
